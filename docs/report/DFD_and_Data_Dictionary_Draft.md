@@ -6,11 +6,11 @@ Prepared 29 November 2026 from main/docs/design/UA2_schema_permissions.html and 
 
 ```mermaid
 flowchart LR
- S[Student] -->|Credentials, application and weekly note| P((0 InternTrack))
+ S[Student] -->|Credentials, application, weekly note and mark read| P((0 InternTrack))
  P -->|Open opportunities, status, placement, feedback and notices| S
- C[Coordinator] -->|Credentials, review decisions and completion decision| P
+ C[Coordinator] -->|Credentials, review decisions, completion decision and mark read| P
  P -->|Pending work, review records, notices and aggregate CSV export| C
- O[Organization representative and mentor] -->|Credentials, proposal, recommendation and feedback| P
+ O[Organization representative and mentor] -->|Credentials, proposal, recommendation, feedback and mark read| P
  P -->|Proposal state, applicants, assigned check-ins and notices| O
 ```
 
@@ -68,11 +68,16 @@ flowchart TB
  H((5 Show notices))
  A -->|Authorized actor| H
  N -->|Own recipient notices| H
+ S -->|Mark read| H
+ C -->|Mark read| H
+ O -->|Mark read| H
+ H -->|Read timestamp| N
  H -->|Notices| S
  H -->|Notices| C
  H -->|Notices| O
  Q((6 Export aggregate counts))
  A -->|Authorized coordinator| Q
+ V -->|Opportunity list| Q
  W -->|Permitted aggregate data| Q
  X -->|Permitted aggregate data| Q
  Q -->|Aggregate CSV export| C
@@ -149,3 +154,6 @@ Revised from Atul’s review. Atul accepted the twelve-table mapping and process
 | CSV export | Coordinator-authorized non-identifying counts; final columns and grouping require implementation confirmation. |
 
 Process 2 emits OPP_SUBMITTED, OPP_PUBLISHED and OPP_RETURNED; publication recipients include owning representatives and eligible students. Process 3 emits APP_SUBMITTED, RECOMMENDATION_ADDED, STATUS_CHANGED and PLACEMENT_CREATED. Process 4 emits FEEDBACK_ADDED. Process 5 reads D5 for all three actor groups. These are design contracts pending runtime evidence.
+
+### Atul final follow-up
+Atul accepted the event allocation, notice retrieval, CSV export and flow dictionary in c22e8ad. This revision adds actor mark-read requests, the process 5 read timestamp write to D5, and D2 opportunity input to process 6. Context inputs also include mark-read requests to preserve balancing. Kunal’s consistency review remains pending.
