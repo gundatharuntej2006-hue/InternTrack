@@ -7,11 +7,11 @@ Prepared 29 November 2026 from main/docs/design/UA2_schema_permissions.html and 
 ```mermaid
 flowchart LR
  S[Student] -->|Credentials, application and weekly note| P((0 InternTrack))
- P -->|Open opportunities, status, placement and feedback| S
+ P -->|Open opportunities, status, placement, feedback and notices| S
  C[Coordinator] -->|Credentials, review decisions and completion decision| P
- P -->|Pending work and review records| C
+ P -->|Pending work, review records, notices and aggregate CSV export| C
  O[Organization representative and mentor] -->|Credentials, proposal, recommendation and feedback| P
- P -->|Proposal state, applicants and assigned check-ins| O
+ P -->|Proposal state, applicants, assigned check-ins and notices| O
 ```
 
 ## Figure 2 Level 1
@@ -46,7 +46,7 @@ flowchart TB
  B -->|Pending proposals| C
  S -->|Application| D
  O -->|Recommendation| D
- C -->|Decision| D
+ C -->|Decision, reasons and 2–3 goals| D
  V -->|Opportunity and deadline| D
  W -->|Applications and history| D
  D -->|Application, recommendation and event| W
@@ -62,9 +62,20 @@ flowchart TB
  E -->|Placement and feedback| S
  E -->|Assigned check-ins| O
  E -->|Pending progress work| C
- B -->|Publication event| N
- D -->|Decision event| N
- E -->|Feedback event| N
+ B -->|OPP_SUBMITTED, OPP_PUBLISHED, OPP_RETURNED| N
+ D -->|APP_SUBMITTED, RECOMMENDATION_ADDED, STATUS_CHANGED, PLACEMENT_CREATED| N
+ E -->|FEEDBACK_ADDED| N
+ H((5 Show notices))
+ A -->|Authorized actor| H
+ N -->|Own recipient notices| H
+ H -->|Notices| S
+ H -->|Notices| C
+ H -->|Notices| O
+ Q((6 Export aggregate counts))
+ A -->|Authorized coordinator| Q
+ W -->|Permitted aggregate data| Q
+ X -->|Permitted aggregate data| Q
+ Q -->|Aggregate CSV export| C
 ```
 
 ## Figure 3 Level 2 decomposition of process 3
@@ -80,14 +91,16 @@ flowchart TB
  ID --> B
  W -->|Applicant and ownership| B
  B -->|Advisory recommendation| W
- C[Coordinator] -->|Decision| D((3.3 Validate and commit decision))
+ C[Coordinator] -->|Decision, reasons and 2–3 goals| D((3.3 Validate and commit decision))
  ID --> D
  W -->|Current status and recommendation| D
  V -->|Assigned mentor| D
  X[(D4 Placements and goals)] -->|Active-placement check| D
  D -->|Status and matching event| W
  D -->|Selected placement with 2–3 goals| X
- D -->|Decision event| N[(D5 Notifications)]
+ A -->|APP_SUBMITTED| N[(D5 Notifications)]
+ B -->|RECOMMENDATION_ADDED| N
+ D -->|STATUS_CHANGED and PLACEMENT_CREATED| N
  W -->|Permitted public history| R((3.4 Present permitted records))
  R -->|Status trail| S
  R -->|Applicants| O
@@ -119,3 +132,20 @@ All tables use a primary-key id. Dates/times follow UA-2, with timezone-aware st
 - KAN-9 comment 10074 and KAN-20 context handoff.
 - main/docs/design/UA2_schema_permissions.html.
 - main/docs/design/UA3_architecture_contracts.html section 8.
+
+## Flow dictionary and review revision
+
+Revised from Atul’s review. Atul accepted the twelve-table mapping and process 3 decomposition. Kunal’s review remains pending.
+
+| Flow | Contents and rules |
+|---|---|
+| Application | Statement, year of study and optional skills; identity from session and opportunity from route. |
+| Decision | New status, public reason, next step, optional internal note and 2–3 goals on selection. Mentor inherited from opportunity. |
+| Proposal | Title, description, eligibility, mode/location, dates, IST deadline and mentor; draft and submit validation differ. |
+| Recommendation | Suggested outcome and rationale; representative from session. |
+| Weekly note | Goal, week, accomplishment, optional blocker and next step for own placement. |
+| Feedback | Assigned mentor’s comment on a check-in. |
+| Notices | Own recipient message, timestamp, link and read state. |
+| CSV export | Coordinator-authorized non-identifying counts; final columns and grouping require implementation confirmation. |
+
+Process 2 emits OPP_SUBMITTED, OPP_PUBLISHED and OPP_RETURNED; publication recipients include owning representatives and eligible students. Process 3 emits APP_SUBMITTED, RECOMMENDATION_ADDED, STATUS_CHANGED and PLACEMENT_CREATED. Process 4 emits FEEDBACK_ADDED. Process 5 reads D5 for all three actor groups. These are design contracts pending runtime evidence.
