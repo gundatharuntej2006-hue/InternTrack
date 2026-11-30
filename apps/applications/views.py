@@ -10,7 +10,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from apps.core.forms import ApplicationFilterForm, ApplicationForm, RecommendationForm
+from apps.core.forms import ApplicationFilterForm, ApplicationForm, DecisionForm, RecommendationForm
 from apps.core.permissions import (
     applications_for, coordinator_required, opportunities_for, org_rep_required, student_required,
 )
@@ -117,4 +117,40 @@ def review_list(request):
     query = {k: v for k, v in request.GET.items() if k != "page" and v}
     return render(request, "applications/review_list.html", {
         "filter_form": filter_form, "page_obj": page_obj, "query_string": urlencode(query), "nav": "applications",
+    })
+
+
+@coordinator_required
+def decide(request, pk):
+    """C4: coordinator confirms a status change; Selected also creates the placement + goals."""
+    application = get_object_or_404(
+        Application.objects.select_related("student", "opportunity__organization", "opportunity__mentor"), pk=pk)
+    form = None
+    if application.allowed_next_statuses():
+        form = DecisionForm(request.POST or None, current_status=application.status)
+        if request.method == "POST" and form.is_valid():
+            data = form.cleaned_data
+            try:
+                services.decide(
+                    request.user, application, new_status=data["new_status"],
+                    public_reason=data["public_reason"], public_next_step=data["public_next_step"],
+                    internal_note=data["internal_note"], goals=[data["goal_1"], data["goal_2"], data["goal_3"]],
+                )
+            except ValidationError as error:
+                apply_service_errors(form, error)
+            else:
+                application.refresh_from_db()
+                messages.success(request, f"{application.student.name} is now {application.get_status_display()}."
+                                 + (" Placement and learning goals created." if application.status == "SELECTED"
+                                    else ""))
+                return redirect("applications:decide", pk=application.pk)
+    elif request.method == "POST":
+        messages.error(request, services.DECIDED_MESSAGE)
+        return redirect("applications:decide", pk=application.pk)
+    return render(request, "applications/decide.html", {
+        "application": application, "form": form, "nav": "applications",
+        "recommendation": application.recommendations.select_related("representative").first(),
+        "recommendations": application.recommendations.select_related("representative"),
+        "events": application.events.select_related("actor"),
+        "placement": getattr(application, "placement", None) if application.status == "SELECTED" else None,
     })

@@ -21,6 +21,8 @@ from apps.applications import services as application_services
 from apps.applications.models import Application, Recommendation
 from apps.opportunities import services as opportunity_services
 from apps.opportunities.models import Opportunity
+from apps.placements import services as placement_services
+from apps.placements.models import Placement
 
 DEFAULT_PASSWORD = "demo-InternTrack-2026"
 DOMAIN = "demo.interntrack.example"  # .example is reserved: never a real mailbox
@@ -116,3 +118,38 @@ class Command(BaseCommand):
         if not Recommendation.objects.filter(application=a3).exists():
             application_services.recommend(kiran, a3, suggestion="SELECT",
                                            rationale="Relevant robotics experience.")
+        # Ready for a live coordinator decision (Select needs the recommendation above).
+        self._move(c, a3, "UNDER_REVIEW", "Your statement matches the role.", "Wait for the coordinator's decision.")
+        self._running_placement(c, ravi, students[3], data)
+
+    @staticmethod
+    def _move(coordinator, app, status, reason, next_step, **extra):
+        if status in app.allowed_next_statuses():
+            application_services.decide(coordinator, app, new_status=status, public_reason=reason,
+                                        public_next_step=next_step, **extra)
+
+    def _running_placement(self, coordinator, mentor, student, opp):
+        """A placement that started three weeks ago: one week with check-in + feedback, one week overdue."""
+        if Placement.objects.filter(student=student).exists():
+            return
+        app = Application.objects.filter(student=student, opportunity=opp).first() or application_services.apply(
+            student, opp, statement="I analysed placement data for my department.",
+            eligibility_answers={"year of study": str(student.year_of_study), "skills": "Python, pandas"})
+        self._move(coordinator, app, "UNDER_REVIEW", "Strong analysis background.", "Wait for the decision.")
+        if not app.recommendations.exists():
+            application_services.recommend(mentor, app, suggestion="SELECT", rationale="Best pandas skills.")
+        app.refresh_from_db()
+        self._move(coordinator, app, "SELECTED", "Selected after the organization's recommendation.",
+                   "Open your placement and review your learning goals.", internal_note="Demo: top of shortlist.",
+                   goals=["Clean the monthly sales data", "Build one weekly KPI dashboard",
+                          "Present findings to the team"])
+        app.refresh_from_db()
+        placement = app.placement
+        this_monday = placement_services.week_start(placement_services.project_today())
+        start = this_monday - timedelta(weeks=3)
+        Placement.objects.filter(pk=placement.pk).update(start_date=start, end_date=start + timedelta(weeks=10))
+        note = placement_services.submit_checkin(
+            student, today=start + timedelta(weeks=1), goal_id=placement.goals.first().pk,
+            accomplishment="Cleaned January and February sales files.", blocker="Missing region codes.",
+            next_step="Ask the team for the region code list.")
+        placement_services.give_feedback(mentor, note, comment="Good progress. I sent you the region list.")

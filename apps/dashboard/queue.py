@@ -8,18 +8,15 @@ the second Monday after the week started.
 from datetime import timedelta
 
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.applications.models import Application
 from apps.applications.services import OPEN_STATUSES
 from apps.opportunities.models import Opportunity
 from apps.placements.models import Placement
+from apps.placements.services import project_today
+from apps.placements.services import week_start as monday
 
 OVERDUE_AFTER_DAYS = 14  # 7-day week + 7-day grace
-
-
-def monday(day):
-    return day - timedelta(days=day.weekday())
 
 
 def missing_weeks(placement, today, submitted_weeks):
@@ -37,9 +34,11 @@ def missing_weeks(placement, today, submitted_weeks):
 
 
 def overdue_placements(today=None):
-    today = today or timezone.localdate()
+    """[(placement, [overdue week starts])] for Active placements, judged on the IST calendar date."""
+    today = today or project_today()
     result = []
-    for placement in Placement.objects.filter(state=Placement.State.ACTIVE).prefetch_related("checkins"):
+    active = Placement.objects.filter(state=Placement.State.ACTIVE).select_related("student")
+    for placement in active.prefetch_related("checkins"):
         weeks = missing_weeks(placement, today, {c.week_start for c in placement.checkins.all()})
         if weeks:
             result.append((placement, weeks))
@@ -54,6 +53,8 @@ def build_queue(today=None):
               "since": o.updated_at, "url": reverse("opportunities:review_list")} for o in pending_opps]
     items += [{"kind": f"Application: {a.get_status_display()}", "label": f"{a.student.name}: {a.opportunity.title}",
                "since": a.updated_at, "url": reverse("applications:decide", args=[a.pk])} for a in open_apps]
+    items += [{"kind": "Overdue check-in", "label": f"{p.student.name}: {len(weeks)} week(s) missing",
+               "since": p.created_at, "url": reverse("placements:list") + "?overdue=1"} for p, weeks in overdue]
     items.sort(key=lambda item: item["since"])
     counts = {"pending_opportunities": len(pending_opps), "pending_decisions": len(open_apps),
               "overdue_checkins": len(overdue)}

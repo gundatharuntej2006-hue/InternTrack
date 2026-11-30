@@ -119,9 +119,10 @@ class AccessControlTests(TestCase):
     """AC1.2-AC1.4: page-level role checks. Wrong role -> 404, anonymous -> login."""
 
     PAGES = {
-        "STUDENT": ["/opportunities/", "/my/applications/"],
-        "COORDINATOR": ["/coordinator/", "/coordinator/opportunities/", "/coordinator/applications/"],
-        "ORG_REP": ["/org/opportunities/", "/org/opportunities/new/"],
+        "STUDENT": ["/opportunities/", "/my/applications/", "/my/placement/"],
+        "COORDINATOR": ["/coordinator/", "/coordinator/opportunities/", "/coordinator/applications/",
+                        "/coordinator/placements/"],
+        "ORG_REP": ["/org/opportunities/", "/org/opportunities/new/", "/mentor/checkins/"],
     }
 
     @classmethod
@@ -151,7 +152,7 @@ class AccessControlTests(TestCase):
 
     def test_unbuilt_contract_pages_answer_501(self):
         self.client.force_login(self.w.coordinator)
-        self.assertEqual(self.client.get("/coordinator/placements/").status_code, 501)
+        self.assertEqual(self.client.get("/coordinator/export.csv").status_code, 501)
 
 
 class ScopingHelperTests(TestCase):
@@ -213,6 +214,12 @@ class SeedDemoTests(TestCase):
         counts = User.objects.count()
         call_command("seed_demo", password=PASSWORD, stdout=StringIO())
         self.assertEqual(User.objects.count(), counts)
+        from apps.dashboard.queue import build_queue
+        from apps.placements.models import CheckIn, Feedback, Placement
+        placement = Placement.objects.get()  # still exactly one after the second run
+        self.assertEqual((placement.state, placement.goals.count(), CheckIn.objects.count(),
+                          Feedback.objects.count()), ("ACTIVE", 3, 1, 1))
+        self.assertEqual(build_queue()[0]["overdue_checkins"], 1)
         self.assertEqual(set(User.objects.values_list("role", flat=True)), {"STUDENT", "COORDINATOR", "ORG_REP"})
         cache.clear()
         self.client.post(LOGIN, {"username": "coordinator@demo.interntrack.example", "password": PASSWORD})

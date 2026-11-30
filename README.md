@@ -269,8 +269,14 @@ students, all `@demo.interntrack.example`) and their shared password. Sign in
 at <http://127.0.0.1:8000/login/>; `/` sends each role to its own start page.
 `seed_demo` refuses to run when `DJANGO_DEBUG` is off.
 
-Pages not built yet answer **501 "not available yet"**. That is expected
-until their feature lands.
+The seed also prepares the rest of the journey:
+- `student3` (Neha) is Under Review with a Select recommendation, so the
+  coordinator can select her live.
+- `student4` (Vikram) has a running placement with 3 goals, one check-in
+  answered by `ravi.rep`, and one overdue week. The coordinator queue shows it.
+
+Only the CSV export (FR11) is not built yet. It answers **501 "not available
+yet"**.
 
 ## 9. Health endpoint
 

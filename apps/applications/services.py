@@ -93,3 +93,93 @@ def recommend(representative, application, *, suggestion, rationale):
     notify(User.objects.filter(role="COORDINATOR", is_active=True), "RECOMMENDATION_ADDED",
            "A recommendation is waiting for your decision.", f"/coordinator/applications/{current.pk}/decide/")
     return recommendation
+
+
+# --- FR6 confirmed status trail / FR7 selection -> placement + goals -----------
+
+INVALID_TRANSITION_MESSAGE = "This status change is not allowed from the current status."
+RECOMMENDATION_REQUIRED_MESSAGE = "An organization recommendation is required before selecting."
+NO_MENTOR_MESSAGE = "No valid mentor is set on this opportunity. Ask the organization to add one before selecting."
+GOAL_COUNT_MESSAGE = "A selection needs 2 or 3 learning goals."
+ACTIVE_PLACEMENT_MESSAGE = "This student already has an active placement."
+
+
+def _clean_goals(goals):
+    cleaned = [g.strip() for g in goals if isinstance(g, str) and g.strip()]
+    if not 2 <= len(cleaned) <= 3:
+        raise ValidationError(GOAL_COUNT_MESSAGE, code="goal_count")
+    if any(len(g) > 200 for g in cleaned):
+        raise ValidationError("Each learning goal must be 200 characters or fewer.", code="goal_length")
+    return cleaned
+
+
+def _valid_mentor(opportunity):
+    mentor = opportunity.mentor
+    if (mentor is None or not mentor.is_active or mentor.role != "ORG_REP"
+            or mentor.organization_id != opportunity.organization_id):
+        raise ValidationError(NO_MENTOR_MESSAGE, code="no_mentor")
+    return mentor
+
+
+@transaction.atomic
+def decide(coordinator, application, *, new_status, public_reason, public_next_step, internal_note="", goals=()):
+    """Coordinator-confirmed status change (AC6.1-6.5) and, on Selected, the placement (AC7.1-7.4).
+
+    Status, StatusEvent, Placement and goals commit together or not at all.
+    Concurrency: the application row lock serializes decisions on one application
+    (a second Select sees a terminal status); the student row lock serializes
+    selections of the same student across opportunities; the partial unique
+    index on active placements is the final backstop.
+    """
+    from apps.accounts.models import User
+    from apps.placements.models import LearningGoal, Placement
+
+    _require(coordinator, "COORDINATOR")
+    current = (Application.objects.select_for_update(of=("self",))
+               .select_related("opportunity__mentor", "opportunity__organization").get(pk=application.pk))
+    if new_status not in current.allowed_next_statuses():
+        raise ValidationError({"new_status": INVALID_TRANSITION_MESSAGE})
+    errors = {}
+    if not isinstance(public_reason, str) or not public_reason.strip():
+        errors["public_reason"] = "Give a reason the student will see."
+    if not isinstance(public_next_step, str) or not public_next_step.strip():
+        errors["public_next_step"] = "Tell the student what happens next."
+    if errors:
+        raise ValidationError(errors)
+
+    placement = None
+    if new_status == Application.Status.SELECTED:
+        cleaned_goals = _clean_goals(goals)
+        if not current.recommendations.exists():
+            raise ValidationError(RECOMMENDATION_REQUIRED_MESSAGE, code="recommendation_required")
+        mentor = _valid_mentor(current.opportunity)
+        User.objects.select_for_update().filter(pk=current.student_id).get()
+        if Placement.objects.filter(student_id=current.student_id, state=Placement.State.ACTIVE).exists():
+            raise ValidationError(ACTIVE_PLACEMENT_MESSAGE, code="active_placement")
+        try:
+            with transaction.atomic():
+                placement = Placement.objects.create(
+                    application=current, student_id=current.student_id, mentor=mentor,
+                    start_date=current.opportunity.start_date, end_date=current.opportunity.end_date,
+                )
+        except IntegrityError:
+            raise ValidationError(ACTIVE_PLACEMENT_MESSAGE, code="active_placement")
+        LearningGoal.objects.bulk_create(
+            LearningGoal(placement=placement, position=i, text=text) for i, text in enumerate(cleaned_goals, 1)
+        )
+
+    previous = current.status
+    current.status = new_status
+    current.public_next_step = public_next_step.strip()
+    current.save(update_fields=["status", "public_next_step", "updated_at"])
+    StatusEvent.objects.create(
+        application=current, from_status=previous, to_status=new_status, actor=coordinator,
+        public_reason=public_reason.strip(), public_next_step=public_next_step.strip(),
+        internal_note=(internal_note or "").strip(),
+    )
+    # Notice text is generic: never the reason or the internal note (AC10.2).
+    notify([current.student], "APP_STATUS_CHANGED", "Your application status was updated.", "/my/applications/")
+    if placement:
+        notify([placement.mentor], "PLACEMENT_ASSIGNED", "You were assigned as mentor for a new placement.",
+               "/mentor/checkins/")
+    return current

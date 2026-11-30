@@ -61,3 +61,17 @@ def make_world():
     w.published = make_opportunity(w.rep, w.coordinator, title="Published Intern")
     w.other_published = make_opportunity(w.other_rep, w.coordinator, title="Other Org Intern")
     return w
+
+
+def make_placement(w, student=None, opportunity=None, goals=("Clean the survey data", "Present one finding")):
+    """Drive the real FR4-FR7 services to an Active placement (mentor = opportunity.mentor)."""
+    from apps.applications import services as app_services
+
+    student, opportunity = student or w.student, opportunity or w.published
+    app = app_services.apply(student, opportunity, statement="Keen")
+    step = {"public_reason": "Reviewed", "public_next_step": "Wait"}
+    app_services.decide(w.coordinator, app, new_status="UNDER_REVIEW", **step)
+    app_services.recommend(opportunity.mentor, app, suggestion="SELECT", rationale="Good fit")
+    app_services.decide(w.coordinator, app, new_status="SELECTED", goals=list(goals), **step)
+    app.refresh_from_db()
+    return app.placement
