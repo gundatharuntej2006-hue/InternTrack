@@ -117,3 +117,16 @@ Atul’s KAN-49 comment 10122 reports report v3 runtime testing on Tharun PR #4 
 Tharun’s KAN-10 comment 10117 reports FR1–FR10 on tharun/PR #4, 182 passing automated tests and 36/36 live HTTP checks. He reports measured p95 of 201–1238 ms against 2000 ms, plus backup/restore with matching counts across 21 tables. Sources: docs/testing/verification-2026-11-30.md and docs/testing/known-defects.md in PR #4. These are handover claims pending final evidence review. He reports 13 open and five fixed defects, none High, with KD-05/06/07 rule decisions awaiting Kunal. FR11 CSV export remains unimplemented. The 12-table design dictionary is the reviewed design baseline; reconcile it with the reported 21-table implementation inventory before final export.
 
 Historical 27 November submission target has elapsed. Actual submission outcome, receipt or revised instructor instructions remain unconfirmed.
+
+
+## Final build handover received 1 December 2026
+
+Tharun identifies verified main commit 56ff15a, with PR #4 merged at 810a54d and PR #5 merged at 56ff15a. His final handover reports a fresh-clone run with 183/183 tests, 36/36 live checks, zero server errors, 2 minutes 8 seconds to migrated database, clean system/migration/health checks and successful restore.
+
+Evidence inspected at 56ff15a: docs/testing/verification-2026-11-30.md still records 182 tests and the earlier branch run. Preserve the dated distinction and request the final 183-test/fresh-clone log before describing those results as repository-verified. The known-defects file still lists KD-13 branch protection and KD-14 clean setup timing as open, while Tharun reports both addressed. Their final disposition requires the updated evidence record.
+
+The 12 reviewed application-domain tables map to D1–D5. The restore count of 21 includes framework-managed tables. The earlier apparent table-count discrepancy is resolved by scope.
+
+Measured overall p95 meets 2 seconds in the five documented runs, with slower login and host-load-dependent per-page tails disclosed in KD-01/KD-02. All 21 restored table counts matched. These qualifications remain in the report.
+
+Tharun reports KAN-45/46 implementation feasibility confirmed and Done; screenshots of the main journey are still to follow. FR11 export, NVDA and outstanding policy decisions must retain their current limitations until separate evidence closes them.
