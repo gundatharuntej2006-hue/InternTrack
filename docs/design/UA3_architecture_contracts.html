@@ -29,7 +29,7 @@ code{font-family:Consolas,monospace;font-size:12.5px;background:#eef2f7;padding:
 <body>
 <header>
   <h1>InternTrack - UA-3 Architecture, deployment and handoff contracts</h1>
-  <p>Member 3 (UI Design and Architecture) | Draft v0.1 | Builds on UA-1 (screens) and UA-2 (schema) | Django 5.2 + PostgreSQL</p>
+  <p>Member 3 (UI Design and Architecture) | v0.3 (30 Nov 2026, matches the built app in PR #4) | Builds on UA-1 (screens) and UA-2 (schema) | Django 5.2 + PostgreSQL</p>
 </header>
 <nav>
   <a href="#arch">1. Architecture</a><a href="#deploy">2. Deployment</a><a href="#apps">3. Code layout</a>
@@ -111,6 +111,7 @@ flowchart LR
 <tr><td>C3 Applications</td><td><code>/coordinator/applications/?opportunity=&amp;status=</code></td><td>GET</td><td>Coordinator</td><td><code>applications/review_list.html</code></td><td>With latest recommendation</td></tr>
 <tr><td>C4 Decision</td><td><code>/coordinator/applications/&lt;id&gt;/decide/</code></td><td>GET, POST</td><td>Coordinator</td><td><code>applications/decide.html</code></td><td>Status + event (+ placement + goals if Selected) → C3. Shows the mentor inherited from the approved opportunity; error if none is set</td></tr>
 <tr><td>C5 Placements</td><td><code>/coordinator/placements/?overdue=1</code></td><td>GET</td><td>Coordinator</td><td><code>placements/list.html</code></td><td>Overdue flag as text</td></tr>
+<tr><td>C6 Placement detail</td><td><code>/coordinator/placements/&lt;id&gt;/</code></td><td>GET</td><td>Coordinator</td><td><code>placements/detail.html</code></td><td>Goals, check-ins and mentor feedback read-only (AC8.3); linked from C5 and overdue queue items. Added by Tharun in PR #4</td></tr>
 <tr><td>C5 Complete</td><td><code>/coordinator/placements/&lt;id&gt;/complete/</code></td><td>POST</td><td>Coordinator</td><td>-</td><td>Active → Completed</td></tr>
 <tr><td>Export (FR11)</td><td><code>/coordinator/export.csv</code></td><td>GET</td><td>Coordinator</td><td>-</td><td>Counts only, no names</td></tr>
 <tr><td>O1 My opportunities</td><td><code>/org/opportunities/</code></td><td>GET</td><td>Org rep</td><td><code>opportunities/org_list.html</code></td><td>Own org, all states</td></tr>
