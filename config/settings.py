@@ -50,7 +50,18 @@ DJANGO_APPS = [
 # InternTrack's own apps live in the `apps/` package (e.g. "apps.core").
 LOCAL_APPS = [
     "apps.core",
+    "apps.accounts",
+    "apps.opportunities",
+    "apps.applications",
+    "apps.placements",
+    "apps.dashboard",
 ]
+
+# DT-3: email-login user with server-trusted role/organization (UA-2 D1).
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "accounts:login"
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
