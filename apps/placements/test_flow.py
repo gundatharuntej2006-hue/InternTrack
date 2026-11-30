@@ -7,7 +7,7 @@ from unittest import mock
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import close_old_connections
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase, TransactionTestCase, override_settings
 
 from apps.core.testing import make_placement, make_world
 from apps.dashboard import queue
@@ -305,6 +305,18 @@ class CoordinatorCheckinViewTests(TestCase):
         page = self.client.get(self.url)
         self.assertContains(page, "Completed")
         self.assertRegex(page.content.decode(), r"\d{2}:\d{2} IST</time> by ")  # PR #4 review: show the zone
+
+    @override_settings(TIME_ZONE="UTC")  # server zone UTC: IST must come from the display zone, not settings
+    def test_completed_time_is_converted_to_ist(self):
+        # 20 Jan 2027 20:00 UTC is 21 Jan 2027 01:30 IST: the date and the clock both change.
+        stored = datetime(2027, 1, 20, 20, 0, tzinfo=dt_timezone.utc)
+        Placement.objects.filter(pk=self.placement.pk).update(
+            state="COMPLETED", completed_at=stored, completed_by=self.w.coordinator)
+        self.client.force_login(self.w.coordinator)
+        page = self.client.get(self.url).content.decode()
+        self.assertIn("21 Jan 2027, 01:30 IST</time>", page)
+        self.assertIn('datetime="2027-01-21T01:30:00+05:30"', page)  # machine-readable value carries the offset
+        self.assertNotIn("20 Jan 2027, 20:00", page)
 
     def test_only_coordinator_can_open_detail(self):
         for user in (self.w.student, self.w.rep, self.w.rep2, self.w.other_rep):
