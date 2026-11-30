@@ -278,6 +278,17 @@ The seed also prepares the rest of the journey:
 Only the CSV export (FR11) is not built yet. It answers **501 "not available
 yet"**.
 
+### Volume data, performance and the live journey check
+
+```bash
+python manage.py seed_bulk                              # exactly 100 students / 20 opportunities / 300 applications (DT-6)
+python tools/perf_check.py http://127.0.0.1:8000 10 5   # p95 per page, 5 concurrent users (DT-9, NFR4)
+python tools/live_smoke.py http://127.0.0.1:8000        # full demo journey over HTTP (DT-16); needs seed_demo
+```
+
+Bulk accounts use `@bulk.interntrack.example` and the same demo password.
+Evidence and known limitations are in `docs/testing/`.
+
 ## 9. Health endpoint
 
 **URL:** <http://127.0.0.1:8000/health/> (method: `GET`)

@@ -106,6 +106,19 @@ def placement_list(request):
     })
 
 
+@coordinator_required
+def placement_detail(request, pk):
+    """C5 detail (AC8.3): the coordinator reads goals, every check-in and the mentor's feedback."""
+    placement = get_object_or_404(
+        Placement.objects.select_related("student", "mentor", "completed_by",
+                                         "application__opportunity__organization"), pk=pk)
+    overdue_weeks = dict((p.pk, weeks) for p, weeks in overdue_placements()).get(placement.pk, [])
+    return render(request, "placements/detail.html", {
+        "placement": placement, "goals": placement.goals.all(), "overdue_weeks": overdue_weeks,
+        "checkins": placement.checkins.select_related("goal", "feedback__mentor"), "nav": "placements",
+    })
+
+
 @require_POST
 @coordinator_required
 def complete(request, pk):
@@ -116,4 +129,6 @@ def complete(request, pk):
         flash_errors(request, error)
     else:
         messages.success(request, f"Placement for {placement.student.name} marked completed.")
+    if request.POST.get("next") == "detail":
+        return redirect("placements:detail", pk=placement.pk)
     return redirect("placements:list")

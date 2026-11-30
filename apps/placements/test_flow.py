@@ -264,3 +264,50 @@ class PlacementPageTests(TestCase):
         self.assertEqual(self.client.post(f"/coordinator/placements/{self.placement.pk}/complete/").status_code, 404)
         self.placement.refresh_from_db()
         self.assertEqual(self.placement.state, "ACTIVE")
+
+
+class CoordinatorCheckinViewTests(TestCase):
+    """AC8.3: the coordinator can read every check-in and the mentor's response (read only)."""
+
+    def setUp(self):
+        self.w = make_world()
+        self.placement = make_placement(self.w)
+        Placement.objects.filter(pk=self.placement.pk).update(start_date=MONDAY, end_date=date(2027, 3, 26))
+        note = checkin(self.w.student, self.placement, today=date(2027, 1, 12), blocker="BLOCKER-TEXT")
+        services.give_feedback(self.w.rep, note, comment="FEEDBACK-TEXT")
+        checkin(self.w.student, self.placement, today=date(2027, 1, 19), accomplishment="UNANSWERED-NOTE")
+        self.url = f"/coordinator/placements/{self.placement.pk}/"
+
+    def test_detail_shows_goals_checkins_feedback_and_overdue_week(self):
+        self.client.force_login(self.w.coordinator)
+        with mock.patch.object(queue, "project_today", return_value=date(2027, 1, 25)):
+            response = self.client.get(self.url)
+        for text in ("Clean the survey data", "Cleaned 2 tables", "BLOCKER-TEXT", "FEEDBACK-TEXT",
+                     "UNANSWERED-NOTE", "Waiting for mentor", self.w.rep.name):
+            self.assertContains(response, text)
+        self.assertContains(response, "No check-in for the week of 4 Jan 2027")  # week 1 skipped
+        self.assertNotContains(response, 'name="comment"')  # coordinator cannot reply as mentor
+
+    def test_list_and_queue_link_to_detail(self):
+        self.client.force_login(self.w.coordinator)
+        self.assertContains(self.client.get("/coordinator/placements/"), f'href="{self.url}"')
+        with mock.patch.object(queue, "project_today", return_value=date(2027, 1, 25)):
+            items = queue.build_queue()[1]
+        overdue_item = next(i for i in items if i["kind"] == "Overdue check-in")
+        self.assertEqual(overdue_item["url"], self.url)
+        # KD-08: dated from when the oldest missing week (4 Jan) became overdue: 18 Jan 00:00 IST.
+        self.assertEqual(overdue_item["since"].isoformat(), "2027-01-18T00:00:00+05:30")
+
+    def test_complete_from_detail_returns_to_detail(self):
+        self.client.force_login(self.w.coordinator)
+        response = self.client.post(f"/coordinator/placements/{self.placement.pk}/complete/", {"next": "detail"})
+        self.assertRedirects(response, self.url)
+        self.assertContains(self.client.get(self.url), "Completed")
+
+    def test_only_coordinator_can_open_detail(self):
+        for user in (self.w.student, self.w.rep, self.w.rep2, self.w.other_rep):
+            self.client.force_login(user)
+            with self.subTest(user=user.email):
+                self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)

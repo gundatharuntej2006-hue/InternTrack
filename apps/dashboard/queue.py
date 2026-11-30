@@ -5,7 +5,10 @@ project timezone) becomes overdue seven days after that week ends, i.e. on
 the second Monday after the week started.
 """
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
 
 from django.urls import reverse
 
@@ -45,6 +48,12 @@ def overdue_placements(today=None):
     return result
 
 
+def overdue_since(week):
+    """Moment (IST midnight) the check-in for `week` became overdue."""
+    return datetime.combine(week + timedelta(days=OVERDUE_AFTER_DAYS), time.min,
+                            tzinfo=ZoneInfo(settings.DISPLAY_TIME_ZONE))
+
+
 def build_queue(today=None):
     pending_opps = Opportunity.objects.filter(state=Opportunity.State.PENDING_REVIEW).select_related("organization")
     open_apps = Application.objects.filter(status__in=OPEN_STATUSES).select_related("student", "opportunity")
@@ -54,7 +63,8 @@ def build_queue(today=None):
     items += [{"kind": f"Application: {a.get_status_display()}", "label": f"{a.student.name}: {a.opportunity.title}",
                "since": a.updated_at, "url": reverse("applications:decide", args=[a.pk])} for a in open_apps]
     items += [{"kind": "Overdue check-in", "label": f"{p.student.name}: {len(weeks)} week(s) missing",
-               "since": p.created_at, "url": reverse("placements:list") + "?overdue=1"} for p, weeks in overdue]
+               "since": overdue_since(weeks[0]), "url": reverse("placements:detail", args=[p.pk])}
+              for p, weeks in overdue]
     items.sort(key=lambda item: item["since"])
     counts = {"pending_opportunities": len(pending_opps), "pending_decisions": len(open_apps),
               "overdue_checkins": len(overdue)}

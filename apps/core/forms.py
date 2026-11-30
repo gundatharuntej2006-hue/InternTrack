@@ -82,7 +82,9 @@ class ApplicationForm(forms.Form):
 
 class ApplicationFilterForm(forms.Form):
     opportunity = forms.ChoiceField(label="Opportunity", required=False, choices=[])
-    status = forms.ChoiceField(label="Status", required=False, choices=[("", "Any")] + APPLICATION_STATUS_CHOICES)
+    # "OPEN" = every status still waiting for a coordinator decision (queue C1 links here, AC9.2).
+    status = forms.ChoiceField(label="Status", required=False,
+                               choices=[("", "Any"), ("OPEN", "Waiting for a decision")] + APPLICATION_STATUS_CHOICES)
 
     def __init__(self, *args, opportunity_choices=(), **kwargs):
         super().__init__(*args, **kwargs)

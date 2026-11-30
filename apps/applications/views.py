@@ -109,8 +109,11 @@ def review_list(request):
     if filter_form.is_valid():
         if filter_form.cleaned_data["opportunity"]:
             qs = qs.filter(opportunity_id=filter_form.cleaned_data["opportunity"])
-        if filter_form.cleaned_data["status"]:
-            qs = qs.filter(status=filter_form.cleaned_data["status"])
+        status = filter_form.cleaned_data["status"]
+        if status == "OPEN":
+            qs = qs.filter(status__in=services.OPEN_STATUSES)
+        elif status:
+            qs = qs.filter(status=status)
     page_obj = Paginator(qs.order_by("submitted_at", "id"), 20).get_page(request.GET.get("page"))
     for app in page_obj:
         app.latest_recommendation = app.recs[0] if app.recs else None
