@@ -1,0 +1,58 @@
+# Verification evidence, 30 November 2026 (Member 4: DT-6, DT-9, DT-10, DT-16)
+
+Run by Tharun on branch `tharun`. All data is synthetic. Raw outputs are summarized here; the commands below reproduce them.
+
+## Environment ("demo hardware")
+- Laptop: Intel Core i5-1334U (10 cores / 12 threads), 15.7 GB RAM, Windows 11 Home, running on battery.
+- Python 3.11.9, Django 5.2.19 (`runserver`, DEBUG on), PostgreSQL 17.12 in Docker Desktop.
+- Background load during the runs: the OneDrive sync client used about one full CPU core. With nothing else running, total CPU was 79% busy.
+
+## Automated tests
+`python manage.py makemigrations --check --dry-run`, `python manage.py check` and `python manage.py test`:
+**182 tests, OK** (final run 129.0 s, after the KD-08 fix; an earlier run was 231.9 s). No missing migrations; system check clean.
+
+## DT-6 dataset (NFR4 named dataset)
+`python manage.py seed_bulk` creates exactly **100 students, 20 published opportunities and 300 applications**. It also creates 10 placements and puts the rest into a Submitted / Under Review / Shortlisted / Declined mix. All of it is built through the real services under `@bulk.interntrack.example`.
+- A second run creates nothing; `apps/accounts/test_seed_bulk.py` tests this.
+- The measured database also held the `seed_demo` data and earlier live-run records: 119 users, 307 applications, 28 opportunities.
+
+## DT-9 / NFR4: p95 under 2 seconds
+`python tools/perf_check.py <url> <rounds> <users>`.
+- Signs in as a bulk student, a coordinator and an organization rep.
+- Requests 16 pages per round across all three roles: lists, filters, page 2, detail, decide, placement detail, mentor check-ins and notices.
+- Login is timed separately. A warm-up session is not counted.
+
+| Run | Users × rounds | Requests | Non-200 | p50 | **p95** | Max | Result |
+|---|---|---|---|---|---|---|---|
+| A | 1 × 25 | 401 | 0 | 135 ms | **283 ms** | 1921 ms (login) | PASS |
+| B | 5 × 10 | 805 | 0 | 383 ms | **857 ms** | 4260 ms (login) | PASS |
+| E (repeat A) | 1 × 25 | 401 | 0 | 114 ms | **201 ms** | 1710 ms (login) | PASS |
+| F (repeat B) | 5 × 10 | 805 | 0 | 312 ms | **1238 ms** | 14356 ms | PASS overall, see note |
+| G (repeat B) | 5 × 10 | 805 | 0 | 259 ms | **598 ms** | 2534 ms | PASS |
+
+- **Overall p95 meets the target in every run.**
+- **Per-page p95:** every page is under 2 s in runs A, E and G.
+- **Login is slower:** 1.7–2.5 s, and up to 4.3 s with 5 concurrent users. This is deliberate password hashing (PBKDF2) running on the single-process dev server.
+- **Run F** had multi-second tails on `/coordinator/`, `decide` and the student filter while OneDrive was busy. That defect is recorded as KD-02.
+- **Query counts** on the bulk data are 4–8 per page, so there are no N+1 query problems.
+- **Tried and reverted:** persistent DB connections (`CONN_MAX_AGE=60`) made `runserver` *worse*: p95 rose to 2659 ms and connections leaked, because the dev server uses one thread per request. See KD-03.
+
+## DT-10 / NFR5: backup and restore drill
+| Step | Command | Result |
+|---|---|---|
+| Source counts | per-table `count(*)` over all 21 public tables | Recorded: 119 users, 307 applications, 697 status events, 13 placements, 3 check-ins, 1209 notices, and so on |
+| Backup | `pg_dump -Fc` at 2026-11-30 22:18:25 IST → `C:\InternTrack-backups\interntrack_drill_20261130_221825.dump` | 2.7 s, 123,605 bytes, SHA-256 `538b7ef9…9aa0`, 21 table-data entries |
+| Restore | Host file copied into the container (checksum matches) → `createdb interntrack_restore_drill` → `pg_restore --exit-on-error` | 3.3 s, no errors |
+| Compare | Same per-table counts on the restored DB | **Identical for all 21 tables** |
+| Use | App pointed at the restored DB (`POSTGRES_DB=interntrack_restore_drill`) | 0 unapplied migrations. Demo coordinator login → 302 to `/`, queue page 200. Queue counts {1, 222, 1} and 3 check-ins, the same as the source |
+
+Recovery time (backup + restore) was about 6 s at this data size. The drill database was kept for inspection; it can be dropped with `dropdb interntrack_restore_drill`.
+
+## DT-16: end-to-end journey
+- **Automated:** `apps/core/test_journey.py` runs the whole journey through the real pages:
+  - Opportunity → Application → Recommendation → Decision → Placement + goals → Check-in → Feedback → Completion.
+  - It checks the notices each role receives, and that private text never reaches students or notices.
+- **Live:** `python tools/live_smoke.py <url>` passed **36 of 36 checks** against the dev server with demo and bulk data, with 0 server errors. It also checks:
+  - The coordinator check-in view (AC8.3).
+  - The queue decision count matching its linked list (222 = 222).
+  - Role and organization denials.

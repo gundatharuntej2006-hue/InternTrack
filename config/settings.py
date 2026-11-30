@@ -50,7 +50,18 @@ DJANGO_APPS = [
 # InternTrack's own apps live in the `apps/` package (e.g. "apps.core").
 LOCAL_APPS = [
     "apps.core",
+    "apps.accounts",
+    "apps.opportunities",
+    "apps.applications",
+    "apps.placements",
+    "apps.dashboard",
 ]
+
+# DT-3: email-login user with server-trusted role/organization (UA-2 D1).
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "accounts:login"
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
@@ -62,6 +73,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.core.middleware.DisplayTimeZoneMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -76,6 +88,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.dashboard.context_processors.notices",
             ],
         },
     },
@@ -106,6 +119,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Password validation -----------------------------------------------------
 
+import sys  # noqa: E402
+
+# Test runs only: a fast hasher. Production keeps Django's default PBKDF2.
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -120,6 +139,16 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = env("DJANGO_TIME_ZONE")
 USE_I18N = True
 USE_TZ = True
+# Pages always show and accept times in IST (KAN-18); storage stays UTC.
+DISPLAY_TIME_ZONE = "Asia/Kolkata"
+
+
+# --- Sessions / cookies (NFR1) -------------------------------------------------
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 8  # one working day
+# Set DJANGO_SECURE_COOKIES=True on any HTTPS deployment.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = env.bool("DJANGO_SECURE_COOKIES", default=False)
 
 
 # --- Static files ------------------------------------------------------------

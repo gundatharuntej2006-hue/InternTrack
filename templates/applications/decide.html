@@ -24,6 +24,7 @@
   {% endif %}
 </div>
 
+{% if form %}
 {% include "includes/form_errors.html" with form=form %}
 <form class="stack" method="post" novalidate>
   {% csrf_token %}
@@ -39,6 +40,16 @@
   </fieldset>
   <div class="actions"><button class="btn btn--primary" type="submit">Confirm decision</button></div>
 </form>
+{% else %}
+<div class="panel">
+  <h2>Decision recorded</h2>
+  <p>{{ application.get_status_display }} is final in this version. No further status changes are possible.</p>
+  {% if placement %}
+  <p>Placement: {{ placement.start_date|date:"j M Y" }} to {{ placement.end_date|date:"j M Y" }}, mentor {{ placement.mentor.name }}.</p>
+  <ol>{% for goal in placement.goals.all %}<li>{{ goal.text }}</li>{% endfor %}</ol>
+  {% endif %}
+</div>
+{% endif %}
 
 <h2>History</h2>
 <ol class="timeline">

@@ -1,0 +1,27 @@
+"""Role home redirect and the placeholder for contract URLs not built yet."""
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+
+from .permissions import COORDINATOR, ORG_REP, STUDENT
+
+ROLE_HOME = {
+    STUDENT: "opportunities:list",
+    COORDINATOR: "dashboard:queue",
+    ORG_REP: "opportunities:org_list",
+}
+
+
+@login_required
+def home(request):
+    """Send each role to its own start page (UA-1 navigation)."""
+    target = ROLE_HOME.get(getattr(request.user, "role", None))
+    if target is None:
+        return render(request, "core/no_role.html", status=403)
+    return redirect(target)
+
+
+@login_required
+def not_built(request, *args, **kwargs):
+    """Keeps {% url %} working in shared templates; 501 so nobody mistakes it for a finished page."""
+    return render(request, "core/not_built.html", status=501)

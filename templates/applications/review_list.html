@@ -7,6 +7,7 @@
   {% include "includes/field.html" with field=filter_form.status %}
   <button class="btn" type="submit">Apply filters</button>
 </form>
+<p class="meta" role="status">{{ page_obj.paginator.count }} application{{ page_obj.paginator.count|pluralize }} found.</p>
 
 {% if page_obj.object_list %}
 <div class="tablewrap">

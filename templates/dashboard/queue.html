@@ -4,7 +4,7 @@
 <h1>Needs action</h1>
 <ul class="counters">
   <li><a href="{% url 'opportunities:review_list' %}"><strong>{{ counts.pending_opportunities }}</strong> opportunities waiting for review</a></li>
-  <li><a href="{% url 'applications:review_list' %}?status=UNDER_REVIEW"><strong>{{ counts.pending_decisions }}</strong> applications waiting for a decision</a></li>
+  <li><a href="{% url 'applications:review_list' %}?status=OPEN"><strong>{{ counts.pending_decisions }}</strong> applications waiting for a decision</a></li>
   <li><a href="{% url 'placements:list' %}?overdue=1"><strong>{{ counts.overdue_checkins }}</strong> overdue check-ins</a></li>
 </ul>
 

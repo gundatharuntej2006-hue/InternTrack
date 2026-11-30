@@ -13,7 +13,7 @@
   <tbody>
   {% for p in placements %}
     <tr>
-      <td>{{ p.student.name }}</td>
+      <td><a href="{% url 'placements:detail' p.pk %}">{{ p.student.name }}</a></td>
       <td>{{ p.opportunity.title }}</td>
       <td>{{ p.mentor.name }}</td>
       <td>{% if p.last_checkin_week %}{{ p.last_checkin_week|date:"j M Y" }}{% else %}None{% endif %}</td>
