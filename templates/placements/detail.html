@@ -10,7 +10,7 @@
     <dt>Status</dt><dd>{% include "includes/status.html" with value=placement.state label=placement.get_state_display %}</dd>
     <dt>Mentor</dt><dd>{{ placement.mentor.name }}</dd>
     <dt>Dates</dt><dd>{{ placement.start_date|date:"j M Y" }} to {{ placement.end_date|date:"j M Y" }}</dd>
-    {% if placement.completed_at %}<dt>Completed</dt><dd><time datetime="{{ placement.completed_at|date:'c' }}">{{ placement.completed_at|date:"j M Y, H:i" }}</time> by {{ placement.completed_by.name }}</dd>{% endif %}
+    {% if placement.completed_at %}<dt>Completed</dt><dd><time datetime="{{ placement.completed_at|date:'c' }}">{{ placement.completed_at|date:"j M Y, H:i T" }}</time> by {{ placement.completed_by.name }}</dd>{% endif %}
     <dt>Check-ins</dt><dd>{% if overdue_weeks %}<span class="status status--overdue">Overdue</span> No check-in for the week of {% for week in overdue_weeks %}{{ week|date:"j M Y" }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}On track{% endif %}</dd>
   </dl>
 </div>

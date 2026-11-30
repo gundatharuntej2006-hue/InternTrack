@@ -302,7 +302,9 @@ class CoordinatorCheckinViewTests(TestCase):
         self.client.force_login(self.w.coordinator)
         response = self.client.post(f"/coordinator/placements/{self.placement.pk}/complete/", {"next": "detail"})
         self.assertRedirects(response, self.url)
-        self.assertContains(self.client.get(self.url), "Completed")
+        page = self.client.get(self.url)
+        self.assertContains(page, "Completed")
+        self.assertRegex(page.content.decode(), r"\d{2}:\d{2} IST</time> by ")  # PR #4 review: show the zone
 
     def test_only_coordinator_can_open_detail(self):
         for user in (self.w.student, self.w.rep, self.w.rep2, self.w.other_rep):
