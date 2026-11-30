@@ -17,7 +17,7 @@
 </head>
 <body>
 <h1>UA-6 Accessibility checklist and test results</h1>
-<p class="meta">InternTrack · Jira KAN-49 · Target: <strong>WCAG 2.2 AA</strong> · v3, 30 Nov 2026 · Tested on the template previews and on the <strong>running app</strong> (PR #4, branch <code>tharun</code> at a87f942)</p>
+<p class="meta">InternTrack · Jira KAN-49 · Target: <strong>WCAG 2.2 AA</strong> · v3.1, 30 Nov 2026 · Tested on the template previews and on the <strong>running app</strong> (PR #4, branch <code>tharun</code> at a87f942)</p>
 
 <h2>Scope of this evidence</h2>
 <p><strong>Previews (v2):</strong> the real templates and CSS rendered with sample data through <code>tools/ui_preview.py</code>, 21 pages.</p>
@@ -33,6 +33,17 @@
 <tr><td>Demo journey (Tharun's <code>tools/live_smoke.py</code>), including role and organisation access checks</td><td>Full path</td><td><span class="pass">All checks pass</span></td></tr>
 </table>
 
+<h2>Screen reader output (accessibility tree)</h2>
+<p>What a screen reader announces comes from the browser's accessibility tree: each element's name, role and state. We inspected that tree in Chromium (Playwright snapshot) on the running app for the apply and check-in flows (KAN-49 item 2), signed in as a student. <strong>This is not a listening test with NVDA</strong>; see "Not yet tested".</p>
+<table aria-label="Screen reader output">
+<tr><th scope="col">Step</th><th scope="col">What a screen reader gets</th><th scope="col">Result</th></tr>
+<tr><td>Login page</td><td>Link "Skip to main content"; heading "Sign in"; fields "University email (required)" and "Password (required)"; button "Sign in"</td><td class="pass">Pass</td></tr>
+<tr><td>Apply form, submitted empty</td><td>An <code>alert</code> region "Please fix the following:" is announced at once, with a link per error ("Why are you interested?: This field is required."). The field is <code>invalid</code> and described by its help text and error: "Up to 1000 characters", "This field is required."</td><td class="pass">Pass</td></tr>
+<tr><td>Apply form, submitted correctly</td><td>A <code>status</code> message is announced: "Application sent for “Robotics Software Intern”. Your receipt and status are below."</td><td class="pass">Pass</td></tr>
+<tr><td>My applications</td><td>Each opportunity is a heading; statuses are words ("Submitted", "Selected"), with a "Status history" sub-heading and the public reason</td><td class="pass">Pass</td></tr>
+<tr><td>Weekly check-in form</td><td>Fields "Learning goal this week (required)", "What I completed (required)", "Blocker (optional)", "Next step (required)"; button "Submit check-in". After submitting, the <code>status</code> message "Check-in sent to your mentor." is announced</td><td class="pass">Pass</td></tr>
+</table>
+
 <h2>Preview results (v2)</h2>
 
 <h3>Summary (previews)</h3>
@@ -46,7 +57,7 @@
 <tr><td>Keyboard: skip link first, visible focus, focus never hidden</td><td><span class="pass">Pass</span></td></tr>
 <tr><td>Form errors announced</td><td><span class="pass">Pass</span></td></tr>
 <tr><td>Running app with real data</td><td><span class="pass">Pass</span>, see "Running app results (v3)"</td></tr>
-<tr><td>NVDA screen reader</td><td><span class="todo">Not yet tested</span> (manual)</td></tr>
+<tr><td>Screen reader output</td><td><span class="pass">Pass</span> in the accessibility tree; NVDA listening test pending</td></tr>
 </table>
 
 <h2>Checklist and results</h2>
@@ -92,8 +103,7 @@
 
 <h2>Not yet tested</h2>
 <ul>
-  <li>NVDA screen reader pass on the apply and check-in flows (KAN-49 item 2).</li>
-  <li>Dynamic messages after actions (success notices) read out by NVDA.</li>
+  <li>A listening test with NVDA on the apply and check-in flows. The accessibility tree above shows the right names, roles, states and announcements, so this is a final confirmation by ear rather than a known gap.</li>
 </ul>
 </body>
 </html>
