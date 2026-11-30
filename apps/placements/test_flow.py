@@ -30,11 +30,12 @@ class CheckInServiceTests(TestCase):
         self.w = make_world()
         self.placement = make_placement(self.w)
 
-    def test_checkin_recorded_for_monday_of_week_and_mentor_notified(self):
+    def test_checkin_recorded_for_monday_of_week(self):
+        before = Notification.objects.count()
         with self.captureOnCommitCallbacks(execute=True):
             note = checkin(self.w.student, self.placement, today=date(2027, 1, 7), blocker="  VPN  ")
         self.assertEqual((note.week_start, note.blocker, note.goal.placement), (MONDAY, "VPN", self.placement))
-        self.assertTrue(Notification.objects.filter(recipient=self.w.rep, event_type="CHECKIN_SUBMITTED").exists())
+        self.assertEqual(Notification.objects.count(), before)  # check-ins send no notice (UA-3 section 7)
 
     def test_one_checkin_per_week(self):
         checkin(self.w.student, self.placement, today=MONDAY)
@@ -81,6 +82,8 @@ class FeedbackAndCompletionTests(TestCase):
     def test_assigned_mentor_responds_once_and_student_notified(self):
         with self.captureOnCommitCallbacks(execute=True):
             services.give_feedback(self.w.rep, self.note, comment=" Nice work ")
+        self.assertEqual(Notification.objects.get(event_type="FEEDBACK_ADDED").message,
+                         "Your mentor replied to your check-in.")
         self.assertEqual(Feedback.objects.get().comment, "Nice work")
         self.assertTrue(Notification.objects.filter(recipient=self.w.student, event_type="FEEDBACK_ADDED").exists())
         with self.assertRaisesMessage(ValidationError, services.DUPLICATE_FEEDBACK_MESSAGE):
@@ -105,11 +108,12 @@ class FeedbackAndCompletionTests(TestCase):
             services.complete(self.w.coordinator, other)
         with self.assertRaises(PermissionDenied):
             services.complete(self.w.rep, self.placement)
+        before = Notification.objects.count()
         with self.captureOnCommitCallbacks(execute=True):
             done = services.complete(self.w.coordinator, self.placement)
         self.assertEqual((done.state, done.completed_by), ("COMPLETED", self.w.coordinator))
         self.assertIsNotNone(done.completed_at)
-        self.assertEqual(Notification.objects.filter(event_type="PLACEMENT_COMPLETED").count(), 2)
+        self.assertEqual(Notification.objects.count(), before)  # completion sends no notice (UA-3 section 7)
         with self.assertRaisesMessage(ValidationError, services.NOT_ACTIVE_MESSAGE):
             services.complete(self.w.coordinator, self.placement)
 

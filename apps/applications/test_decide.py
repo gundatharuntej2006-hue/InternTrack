@@ -50,7 +50,7 @@ class TransitionTests(TestCase):
         self.assertEqual((event.from_status, event.to_status, event.actor, event.public_reason, event.internal_note),
                          ("SUBMITTED", "UNDER_REVIEW", self.w.coordinator, "Reason for UNDER_REVIEW",
                           "Check transcript"))
-        notice = Notification.objects.get(recipient=self.w.student, event_type="APP_STATUS_CHANGED")
+        notice = Notification.objects.get(recipient=self.w.student, event_type="STATUS_CHANGED")
         self.assertNotIn("Check transcript", notice.message)
 
     def test_invalid_transitions_change_nothing(self):
@@ -126,7 +126,9 @@ class SelectionTests(TestCase):
         self.assertEqual((placement.start_date, placement.end_date), (opp.start_date, opp.end_date))
         self.assertEqual([(g.position, g.text) for g in placement.goals.all()],
                          [(1, "Goal A"), (2, "Goal B"), (3, "Goal C")])
-        self.assertTrue(Notification.objects.filter(recipient=opp.mentor, event_type="PLACEMENT_ASSIGNED").exists())
+        # UA-3 section 7: PLACEMENT_CREATED goes to the student and the mentor.
+        self.assertEqual(set(Notification.objects.filter(event_type="PLACEMENT_CREATED")
+                             .values_list("recipient", flat=True)), {self.w.student.pk, opp.mentor.pk})
 
     def test_two_goals_is_enough_and_blank_third_ignored(self):
         decide(self.w, self.app, "SELECTED", goals=GOALS + ["  "])
@@ -179,8 +181,8 @@ class SelectionTests(TestCase):
             decide(self.w, self.app, "SELECTED", goals=GOALS)
         self.assertEqual(callbacks, [])
         self.assert_nothing_selected()
-        self.assertFalse(Notification.objects.filter(event_type__in=["APP_STATUS_CHANGED",
-                                                                      "PLACEMENT_ASSIGNED"]).exists())
+        self.assertFalse(Notification.objects.filter(event_type__in=["STATUS_CHANGED",
+                                                                      "PLACEMENT_CREATED"]).exists())
 
 
 class ConcurrentSelectionTests(TransactionTestCase):

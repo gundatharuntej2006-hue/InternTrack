@@ -76,8 +76,6 @@ def submit_checkin(student, *, goal_id, accomplishment, next_step, blocker="", t
             )
     except IntegrityError:
         raise ValidationError(DUPLICATE_CHECKIN_MESSAGE, code="duplicate")
-    notify([placement.mentor], "CHECKIN_SUBMITTED", "A new weekly check-in is waiting for your feedback.",
-           "/mentor/checkins/")
     return checkin
 
 
@@ -97,8 +95,7 @@ def give_feedback(mentor, checkin, *, comment):
             feedback = Feedback.objects.create(checkin=locked, mentor=mentor, comment=comment.strip())
     except IntegrityError:
         raise ValidationError(DUPLICATE_FEEDBACK_MESSAGE, code="duplicate")
-    notify([locked.placement.student], "FEEDBACK_ADDED", "Your mentor responded to your weekly check-in.",
-           "/my/placement/")
+    notify([locked.placement.student], "FEEDBACK_ADDED", "Your mentor replied to your check-in.", "/my/placement/")
     return feedback
 
 
@@ -115,6 +112,4 @@ def complete(coordinator, placement):
     locked.completed_by = coordinator
     locked.completed_at = timezone.now()
     locked.save(update_fields=["state", "completed_by", "completed_at"])
-    notify([locked.student], "PLACEMENT_COMPLETED", "Your placement was marked completed.", "/my/placement/")
-    notify([locked.mentor], "PLACEMENT_COMPLETED", "A placement you mentor was marked completed.", "/mentor/checkins/")
     return locked

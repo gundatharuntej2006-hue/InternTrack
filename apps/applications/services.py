@@ -177,9 +177,9 @@ def decide(coordinator, application, *, new_status, public_reason, public_next_s
         public_reason=public_reason.strip(), public_next_step=public_next_step.strip(),
         internal_note=(internal_note or "").strip(),
     )
-    # Notice text is generic: never the reason or the internal note (AC10.2).
-    notify([current.student], "APP_STATUS_CHANGED", "Your application status was updated.", "/my/applications/")
+    # Notices follow UA-3 section 7. Text is generic: never the reason or the internal note (AC10.2).
+    notify([current.student], "STATUS_CHANGED", "Your application status changed.", "/my/applications/")
     if placement:
-        notify([placement.mentor], "PLACEMENT_ASSIGNED", "You were assigned as mentor for a new placement.",
-               "/mentor/checkins/")
+        notify([current.student], "PLACEMENT_CREATED", "A placement has been created.", "/my/placement/")
+        notify([placement.mentor], "PLACEMENT_CREATED", "A placement has been created.", "/mentor/checkins/")
     return current

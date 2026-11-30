@@ -116,7 +116,12 @@ class CoordinatorReviewTests(TestCase):
             self.client.post(f"/coordinator/opportunities/{self.pending.pk}/approve/")
         self.pending.refresh_from_db()
         self.assertEqual((self.pending.state, self.pending.approved_by), ("PUBLISHED", self.w.coordinator))
-        self.assertEqual(Notification.objects.filter(event_type="OPP_PUBLISHED").count(), 2)  # rep + rep2
+        published = Notification.objects.filter(event_type="OPP_PUBLISHED")
+        # UA-3 section 7: owning org reps (rep, rep2) and active students (student, other_student).
+        self.assertEqual(set(published.values_list("recipient", flat=True)),
+                         {self.w.rep.pk, self.w.rep2.pk, self.w.student.pk, self.w.other_student.pk})
+        self.assertEqual(published.get(recipient=self.w.student).message, "A new internship is open: To review.")
+        self.assertFalse(published.filter(recipient=self.w.other_rep).exists())
 
     def test_return_needs_reason(self):
         response = self.client.post(f"/coordinator/opportunities/{self.pending.pk}/return/", {"reason": " "},

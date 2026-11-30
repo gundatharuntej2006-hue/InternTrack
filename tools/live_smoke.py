@@ -142,8 +142,8 @@ check("mentor sends feedback", "Feedback sent to" in html)
 s, url, html = stu.get("/my/placement/")
 check("student sees mentor feedback", "SMOKE-FEEDBACK nice" in html)
 s, url, html = stu.get("/notices/")
-check("student notices: status change + feedback", "Your application status was updated." in html
-      and "Your mentor responded" in html)
+check("student notices: status change + placement + feedback", "Your application status changed." in html
+      and "A placement has been created." in html and "Your mentor replied to your check-in." in html)
 # --- FR9 queue/overdue + completion
 s, url, html = coord.get("/coordinator/")
 m = re.search(r"<strong>(\d+)</strong> overdue check-ins", html)

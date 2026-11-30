@@ -191,7 +191,7 @@ PAGES = [
                  "Your application is being reviewed.", note="Check availability in January.")]}),
     ("c5_placements", "placements/list.html", coord, "C5 Placements",
      {"nav": "placements", "placements": [placement, placement2], "overdue_only": False}),
-    ("c5_detail", "placements/detail.html", coord, "C5 Placement detail (check-ins + feedback)",
+    ("c6_detail", "placements/detail.html", coord, "C6 Placement detail (check-ins + feedback)",
      {"nav": "placements", "placement": placement2, "goals": goals, "checkins": [c2, c1],
       "overdue_weeks": [date(2027, 1, 4)]}),
     ("notices", "dashboard/notices.html", student, "Notices",

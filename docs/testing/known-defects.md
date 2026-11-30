@@ -24,8 +24,9 @@ Triage of 30 November 2026 by Tharun (Member 4), for Ritika's report (KAN-10). S
 
 | ID | Defect | Fix |
 |---|---|---|
-| KF-01 | Coordinator could not read check-ins or mentor feedback (AC8.3). | New C5 detail page `/coordinator/placements/<id>/`, linked from the placements list and the overdue queue items. |
+| KF-01 | Coordinator could not read check-ins or mentor feedback (AC8.3). | New C6 placement detail page `/coordinator/placements/<id>/`, linked from the placements list and the overdue queue items. |
 | KF-02 | The queue's "applications waiting for a decision" count included Submitted and Shortlisted, but its link filtered Under Review only (AC9.2). | New "Waiting for a decision" filter (`?status=OPEN`) and a result count on the list. A regression test checks that every counter equals its destination. |
 | KF-03 | Date inputs did not prefill when editing a draft (Atul's form widgets had no ISO formats). | ISO widget formats in `apps/core/forms.py`. |
 | KF-04 | The decision page still showed the form after a final decision. | The form is hidden and the placement and goals are shown instead. |
 | KF-05 | Overdue queue items were dated by placement creation time, not by when the check-in became overdue. | Dated from the oldest missing week + 14 days (IST midnight). Test checks the exact time. |
+| KF-06 | Notices did not match the agreed contract (UA-3 section 7), found while reviewing PR #5: wrong codes (`APP_STATUS_CHANGED`, `PLACEMENT_ASSIGNED`), the student was not told when a placement was created, students were not told about publication (AC10.1), and two notices outside the contract (check-in submitted, completion). | Codes, recipients and texts now follow UA-3 section 7 exactly; the two extra notices were removed. Tests check each recipient set. |

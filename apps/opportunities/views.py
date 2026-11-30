@@ -164,7 +164,7 @@ def review_list(request):
     })
 
 
-def _coordinator_action(request, pk, action, success, notice=None):
+def _coordinator_action(request, pk, action, success, notice=None, after=None):
     opportunity = get_object_or_404(Opportunity, pk=pk)
     try:
         updated = action(opportunity)
@@ -175,6 +175,8 @@ def _coordinator_action(request, pk, action, success, notice=None):
         if notice:
             reps = User.objects.filter(organization_id=updated.organization_id, role="ORG_REP", is_active=True)
             notify(reps, notice[0], notice[1], "/org/opportunities/")
+        if after:
+            after(updated)
     return redirect("opportunities:review_list")
 
 
@@ -188,7 +190,13 @@ def _reason(request):
 def approve(request, pk):
     return _coordinator_action(
         request, pk, lambda o: services.approve(o, request.user), "“{title}” is published.",
-        ("OPP_PUBLISHED", "Your opportunity was published."))
+        ("OPP_PUBLISHED", "Your opportunity was published."), after=_announce_to_students)
+
+
+def _announce_to_students(opportunity):
+    """UA-3 section 7: eligible students = active STUDENT accounts (eligibility is free text, not filtered)."""
+    notify(User.objects.filter(role="STUDENT", is_active=True), "OPP_PUBLISHED",
+           f"A new internship is open: {opportunity.title}.", f"/opportunities/{opportunity.pk}/")
 
 
 @require_POST

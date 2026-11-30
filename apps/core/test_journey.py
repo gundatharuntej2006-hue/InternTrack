@@ -79,10 +79,11 @@ class DemoJourneyTests(TestCase):
         self.assertEqual(placement.state, "COMPLETED")
 
         self.assertEqual(self.notices(w.coordinator), {"OPP_SUBMITTED", "RECOMMENDATION_ADDED"})
-        self.assertEqual(self.notices(w.rep), {"OPP_PUBLISHED", "APP_SUBMITTED", "PLACEMENT_ASSIGNED",
-                                               "CHECKIN_SUBMITTED", "PLACEMENT_COMPLETED"})
+        self.assertEqual(self.notices(w.rep), {"OPP_PUBLISHED", "APP_SUBMITTED", "PLACEMENT_CREATED"})
         self.assertEqual(self.notices(w.rep2), {"OPP_PUBLISHED", "APP_SUBMITTED"})  # not the mentor
-        self.assertEqual(self.notices(w.student), {"APP_STATUS_CHANGED", "FEEDBACK_ADDED", "PLACEMENT_COMPLETED"})
+        self.assertEqual(self.notices(w.student), {"OPP_PUBLISHED", "STATUS_CHANGED", "PLACEMENT_CREATED",
+                                                   "FEEDBACK_ADDED"})
+        self.assertEqual(self.notices(w.other_student), {"OPP_PUBLISHED"})  # announced, nothing private
         self.assertFalse(Notification.objects.filter(recipient=w.other_rep).exists())
         for text in ("PRIVATE-NOTE-TEXT", "PRIVATE-REC-TEXT", "Great match"):
             self.assertFalse(Notification.objects.filter(message__contains=text).exists())

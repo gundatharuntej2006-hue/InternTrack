@@ -108,7 +108,7 @@ def placement_list(request):
 
 @coordinator_required
 def placement_detail(request, pk):
-    """C5 detail (AC8.3): the coordinator reads goals, every check-in and the mentor's feedback."""
+    """C6 placement detail (AC8.3): the coordinator reads goals, every check-in and the mentor's feedback."""
     placement = get_object_or_404(
         Placement.objects.select_related("student", "mentor", "completed_by",
                                          "application__opportunity__organization"), pk=pk)
