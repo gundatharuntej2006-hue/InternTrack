@@ -43,6 +43,7 @@ Templates use URL names such as `{% url 'opportunities:list' %}`, so each app ne
 | `applications/review_list.html` | `applications:review_list` | `filter_form` (ApplicationFilterForm), `page_obj` (each with `latest_recommendation`), `query_string` |
 | `applications/decide.html` | `applications:decide` | `application` (shows `application.opportunity.mentor`), `recommendation`, `form` (DecisionForm with `current_status`), `events` |
 | `placements/list.html` | `placements:list`, `placements:complete` | `placements` (each with `last_checkin_week`, `is_overdue`), `overdue_only` |
+| `placements/detail.html` | `placements:detail` | `placement`, `goals`, `checkins` (each with `feedback` or None), `overdue_weeks` |
 | `dashboard/notices.html` | `dashboard:notices` | `notices` (`message`, `url`, `created_at`, `read_at`) |
 | `opportunities/org_list.html` | `opportunities:org_list`, `:create`, `:edit` | `opportunities` (each with `applicant_count`) |
 | `opportunities/form.html` | `opportunities:create`, `:edit` | `opportunity` (None when new), `form` (OpportunityForm, `submitting=True` when the POST has `action=submit`) |
