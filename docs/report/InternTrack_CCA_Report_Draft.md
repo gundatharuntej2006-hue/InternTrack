@@ -107,3 +107,13 @@ Source: https://github.com/gundatharuntej2006-hue/InternTrack/blob/atul/docs/des
 Atul reports all six design findings and the completed-placement view fixed on atul/PR #3. Kunal’s re-check remains pending. Architecture/deployment are in UA3 sections 1–2; Atul reports four sequence diagrams in section 8. His schema document supplies 12-table data dictionary source material.
 
 Atul states DFD 0/1/2 belong to Member 2 under the role plan. This ownership is unverified: KAN-7 has no description and the user's established scope is project management/documentation. Obtain the role-plan reference before allocating diagram authoring. KAN-20 is the reported Level 0 draft source.
+
+## Current evidence reconciliation 30 November 2026
+
+Kunal completed source-level DFD review on KAN-10 comment 10109. His D4 boundary, actor/object-scope and derived-week corrections are incorporated in the separate DFD draft for final recheck. PR #2 and PR #3 are merged.
+
+Atul’s KAN-49 comment 10122 reports report v3 runtime testing on Tharun PR #4 build a87f942 with seeded PostgreSQL data: 23/23 live-page checks, 25/25 target-size/reflow/zoom checks, keyboard and form-error checks, and the live journey passed. The specified runtime accessibility checks can be recorded complete as teammate-provided evidence. NVDA remains pending. This supersedes earlier statements that all running-app accessibility checks are pending.
+
+Tharun’s KAN-10 comment 10117 reports FR1–FR10 on tharun/PR #4, 182 passing automated tests and 36/36 live HTTP checks. He reports measured p95 of 201–1238 ms against 2000 ms, plus backup/restore with matching counts across 21 tables. Sources: docs/testing/verification-2026-11-30.md and docs/testing/known-defects.md in PR #4. These are handover claims pending final evidence review. He reports 13 open and five fixed defects, none High, with KD-05/06/07 rule decisions awaiting Kunal. FR11 CSV export remains unimplemented. The 12-table design dictionary is the reviewed design baseline; reconcile it with the reported 21-table implementation inventory before final export.
+
+Historical 27 November submission target has elapsed. Actual submission outcome, receipt or revised instructor instructions remain unconfirmed.
