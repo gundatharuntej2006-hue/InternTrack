@@ -53,6 +53,7 @@ flowchart TB
  D -->|Status trail| S
  D -->|Applicants| O
  D -->|Pending decisions| C
+ X -->|Existing active placements| D
  D -->|Selected placement and goals| X
  S -->|Weekly note| E
  O -->|Mentor feedback| E
@@ -106,7 +107,8 @@ flowchart TB
  A -->|APP_SUBMITTED| N[(D5 Notifications)]
  B -->|RECOMMENDATION_ADDED| N
  D -->|STATUS_CHANGED and PLACEMENT_CREATED| N
- W -->|Permitted public history| R((3.4 Present permitted records))
+ ID -->|Authenticated actor and object scope| R((3.4 Present permitted records))
+ W -->|Permitted public history| R
  R -->|Status trail| S
  R -->|Applicants| O
  R -->|Pending decisions| C
@@ -148,7 +150,7 @@ Revised from Atul’s review. Atul accepted the twelve-table mapping and process
 | Decision | New status, public reason, next step, optional internal note and 2–3 goals on selection. Mentor inherited from opportunity. |
 | Proposal | Title, description, eligibility, mode/location, dates, IST deadline and mentor; draft and submit validation differ. |
 | Recommendation | Suggested outcome and rationale; representative from session. |
-| Weekly note | Goal, week, accomplishment, optional blocker and next step for own placement. |
+| Weekly note | Goal, accomplishment, optional blocker and next step for own placement; week is derived by the server from the current project-timezone week. |
 | Feedback | Assigned mentor’s comment on a check-in. |
 | Notices | Own recipient message, timestamp, link and read state. |
 | CSV export | Coordinator-authorized non-identifying counts; final columns and grouping require implementation confirmation. |
@@ -156,4 +158,7 @@ Revised from Atul’s review. Atul accepted the twelve-table mapping and process
 Process 2 emits OPP_SUBMITTED, OPP_PUBLISHED and OPP_RETURNED; publication recipients include owning representatives and eligible students. Process 3 emits APP_SUBMITTED, RECOMMENDATION_ADDED, STATUS_CHANGED and PLACEMENT_CREATED. Process 4 emits FEEDBACK_ADDED. Process 5 reads D5 for all three actor groups. These are design contracts pending runtime evidence.
 
 ### Atul final follow-up
-Atul accepted the event allocation, notice retrieval, CSV export and flow dictionary in c22e8ad. This revision adds actor mark-read requests, the process 5 read timestamp write to D5, and D2 opportunity input to process 6. Context inputs also include mark-read requests to preserve balancing. Kunal’s consistency review remains pending.
+Atul accepted the event allocation, notice retrieval, CSV export and flow dictionary in c22e8ad. This revision adds actor mark-read requests, the process 5 read timestamp write to D5, and D2 opportunity input to process 6. Context inputs also include mark-read requests to preserve balancing. Kunal reviewed this revision on KAN-10 comment 10109; final recheck of the corrections below remains open.
+
+## Kunal review corrections applied 30 November
+Added incoming D4 active-placement data at Level 1 and authenticated actor/object scope at Level 2 process 3.4. Output filtering must enforce student-own, coordinator-all and own-organization applicant access, excluding internal notes from student and representative responses. Selection requires a recorded recommendation, valid mentor, 2–3 goals and no existing active placement. Coordinator decline from Under Review/Shortlisted can proceed without recommendation. Completion requires a final check-in; the policy definition remains unvalidated. Weekly note week is server-derived. CSV export is a proposed FR11 design flow: Tharun reports it is unimplemented.
