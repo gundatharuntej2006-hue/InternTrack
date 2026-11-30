@@ -258,8 +258,19 @@ python manage.py runserver
 The server runs at <http://127.0.0.1:8000/> until you press **Ctrl+C**.
 To use another port: `python manage.py runserver 8001`.
 
-> Visiting `/` itself shows a 404 page for now. No home page exists yet in
-> DT-1. Use `/health/` or `/admin/`.
+### Demo data and sign-in
+
+```bash
+python manage.py seed_demo     # synthetic accounts + opportunities; safe to re-run
+```
+
+It prints the demo accounts (coordinator, three organization reps, four
+students, all `@demo.interntrack.example`) and their shared password. Sign in
+at <http://127.0.0.1:8000/login/>; `/` sends each role to its own start page.
+`seed_demo` refuses to run when `DJANGO_DEBUG` is off.
+
+Pages not built yet answer **501 "not available yet"**. That is expected
+until their feature lands.
 
 ## 9. Health endpoint
 
@@ -390,6 +401,14 @@ stop the other process.
 The database user cannot create the test database. With the provided
 Docker setup the user is a superuser, so this happens only with a
 custom/external PostgreSQL. Grant it with `ALTER USER <user> CREATEDB;`.
+
+#### `InconsistentMigrationHistory: Migration admin.0001_initial is applied before its dependency accounts.0001_initial`
+Your local database was created before InternTrack switched to its own user
+model (DT-3). It is a one-time fix. If the database holds nothing you need
+(check first; back it up with
+`docker compose exec db pg_dump -U interntrack interntrack > backup.sql`), recreate it:
+`docker compose exec db psql -U interntrack -d postgres -c "DROP DATABASE interntrack;" -c "CREATE DATABASE interntrack;"`
+then run `python manage.py migrate` and `python manage.py seed_demo`.
 
 ## 12. Project structure
 

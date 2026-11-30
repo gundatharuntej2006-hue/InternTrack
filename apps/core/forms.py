@@ -44,9 +44,11 @@ class OpportunityForm(forms.Form):
                                   help_text="Who can apply, for example year and skills")
     mode = forms.ChoiceField(choices=[("", "Choose...")] + MODE_CHOICES, required=False)
     location = forms.CharField(max_length=150, required=False, help_text="Required unless Remote")
-    start_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}), required=False)
-    end_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}), required=False)
-    deadline = forms.DateTimeField(widget=forms.DateTimeInput(attrs={"type": "datetime-local"}), required=False,
+    # Explicit ISO formats: browsers only prefill date / datetime-local inputs from these.
+    start_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), required=False)
+    end_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), required=False)
+    deadline = forms.DateTimeField(widget=forms.DateTimeInput(attrs={"type": "datetime-local"},
+                                                              format="%Y-%m-%dT%H:%M"), required=False,
                                    help_text="Date and time in IST (India, UTC+5:30). Applications close at this exact time.")
     mentor = forms.ChoiceField(choices=[], required=False, help_text="A representative of your organization")
 
