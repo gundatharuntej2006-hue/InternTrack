@@ -152,3 +152,7 @@ Kunal’s KAN-10 comment 10138 closes DFD-01/02 and guard/server-derived-week wo
 KD-05/06/07 are accepted prototype interpretations with explicit limitations, not department-validated policy. KAN-22/23/25 are reported Done. Retained limitations: zero interview/usability participants, NVDA pending, FR11 absent, submission outcome unconfirmed.
 
 PR #6 screenshot inventory is available, but image rendering through the file connector failed during this review. Visual inspection is still outstanding; successful CI and source inspection do not close that check.
+
+
+## PR 6 visual review completed 1 December 2026
+All 18 supplied journey PNGs were opened and visually inspected. Text, forms, state transitions, three placement goals, check-in and mentor feedback are legible, with no blocking clipping or overlap observed. The synthetic-data labels are visible. The pre-start check-in and CSV limitations remain disclosed in the evidence README. Screenshots end at active placement detail; completion is supported separately by the smoke record. Very tall decision-form captures should be cropped or placed across report pages to retain text legibility. Screenshot review is complete for the inspected evidence; final PDF layout review remains pending.
