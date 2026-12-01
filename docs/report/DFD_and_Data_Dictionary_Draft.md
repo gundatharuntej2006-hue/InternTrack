@@ -162,3 +162,14 @@ Atul accepted the event allocation, notice retrieval, CSV export and flow dictio
 
 ## Kunal review corrections applied 30 November
 Added incoming D4 active-placement data at Level 1 and authenticated actor/object scope at Level 2 process 3.4. Output filtering must enforce student-own, coordinator-all and own-organization applicant access, excluding internal notes from student and representative responses. Selection requires a recorded recommendation, valid mentor, 2–3 goals and no existing active placement. Coordinator decline from Under Review/Shortlisted can proceed without recommendation. Completion requires a final check-in; the policy definition remains unvalidated. Weekly note week is server-derived. CSV export is a proposed FR11 design flow: Tharun reports it is unimplemented.
+
+
+## Independent handover reconciliation 1 December 2026
+
+GitHub run jobs 46580920801 and 46580976237 were checked directly: both Django tests (Python 3.11, PostgreSQL 17) jobs completed successfully, including system, missing-migration and test steps.
+
+Kunal’s KAN-10 comment 10138 closes DFD-01/02 and guard/server-derived-week wording findings at source level. Diagram export legibility remains to be checked. He independently reports 183 passing PostgreSQL tests and 36/36 HTTP checks on main 56ff15a, with clean system/migration checks. Current integrated acceptance and traceability are supplied in PR #7, including a visible IST timezone correction. PR #7 review/merge remains a dependency until checked.
+
+KD-05/06/07 are accepted prototype interpretations with explicit limitations, not department-validated policy. KAN-22/23/25 are reported Done. Retained limitations: zero interview/usability participants, NVDA pending, FR11 absent, submission outcome unconfirmed.
+
+PR #6 screenshot inventory is available, but image rendering through the file connector failed during this review. Visual inspection is still outstanding; successful CI and source inspection do not close that check.
