@@ -17,7 +17,7 @@ Triage of 30 November 2026 by Tharun (Member 4), for Ritika's report (KAN-10). U
 | KD-10 | DT-3 | There is no invitation email or self-registration. Accounts are created by an admin or the seed commands. | Low | Team decision | Confirm this meets "invited login", or schedule it. |
 | KD-11 | Tooling | `tools/a11y_check.py` needs `beautifulsoup4`, which is not in `requirements.txt`, so it fails on a clean setup. | Low | Atul | Add a `requirements-dev.txt` or document the install. |
 | KD-12 | Seed | `seed_bulk` opportunities close 30–49 days after the first run. Applications missing after that cannot be re-created. | Low | Tharun | Re-create the database before re-seeding after that date. |
-| KD-15 | Process (DT-7/DT-17) | Branch protection on `main` keeps an approval when new commits are pushed afterwards ("dismiss stale approvals" is off). Atul approved PR #4 at bc25072. Three later commits were then merged without a new approval: a87f942, 423bb9a and daf2a3a. daf2a3a changes notice logic. Kunal's review request on PR #4 is still open. The required CI check passed on all three commits. Found while closing KD-13. | Medium (process) | Team decision; Tharun applies the setting | Decide whether to turn on "dismiss stale approvals". Ask Kunal for a post-merge review of PR #4's backend changes, at least daf2a3a. |
+| KD-15 | Process (DT-7/DT-17) | Branch protection on `main` keeps an approval when new commits are pushed afterwards ("dismiss stale approvals" is off). Atul approved PR #4 at bc25072. Three later commits were then merged without a new approval: a87f942, 423bb9a and daf2a3a. daf2a3a changes notice logic. Kunal's review request on PR #4 is still open. The required CI check passed on all three commits. Found while closing KD-13. | Medium (process) | Kunal (review); repository admin (setting) | **Team recommendation, 1 Dec:** turn on "Dismiss stale approvals" for `main`. This has not been done yet and needs separate authorization; protection is unchanged. **Retrospective review of daf2a3a requested from Kunal on 1 Dec** ([PR #4 comment](https://github.com/gundatharuntej2006-hue/InternTrack/pull/4#issuecomment-7301458010)). Waiting for his reply. |
 
 ## Fixed or resolved (merged to `main`)
 
@@ -27,10 +27,12 @@ Triage of 30 November 2026 by Tharun (Member 4), for Ritika's report (KAN-10). U
 | KF-02 | The queue's "applications waiting for a decision" count included Submitted and Shortlisted, but its link filtered Under Review only (AC9.2). | New "Waiting for a decision" filter (`?status=OPEN`) and a result count on the list. A regression test checks that every counter equals its destination. |
 | KF-03 | Date inputs did not prefill when editing a draft (Atul's form widgets had no ISO formats). | ISO widget formats in `apps/core/forms.py`. |
 | KF-04 | The decision page still showed the form after a final decision. | The form is hidden and the placement and goals are shown instead. |
-| KF-05 | Overdue queue items were dated by placement creation time, not by when the check-in became overdue. | Dated from the oldest missing week + 14 days (IST midnight). Test checks the exact time. |
+| KF-05 (was KD-08) | Overdue queue items were dated by placement creation time, not by when the check-in became overdue. | Dated from the oldest missing week + 14 days (IST midnight). Test checks the exact time. |
 | KF-06 | Notices did not match the agreed contract (UA-3 section 7), found while reviewing PR #5: wrong codes (`APP_STATUS_CHANGED`, `PLACEMENT_ASSIGNED`), the student was not told when a placement was created, students were not told about publication (AC10.1), and two notices outside the contract (check-in submitted, completion). | Codes, recipients and texts now follow UA-3 section 7 exactly; the two extra notices were removed. Tests check each recipient set. |
 | KD-13 | `main` had no branch protection. PR #1 was merged by its author without review, and PR #3 had only a Copilot review. | **Resolved 30 Nov 2026, with one gap left (KD-15).** `main` now requires a pull request, 1 approval and the CI check. This also applies to admins, and force-pushes and deletion are blocked. Both PRs merged since then had an approval. Details below. |
 | KD-14 | The "under 15 minutes from clone to running" setup target had not been timed on a clean setup. | **Resolved 30 Nov 2026: target met.** A fresh clone of `main` at 56ff15a reached a migrated database in **2 min 8 s**. Measured on Tharun's laptop, not a teammate's; see below. |
+
+**Why there is no KD-08 row.** KD-08 was found during the 30 Nov triage and fixed in the same commit (bc25072), before this file was first committed. It moved to this table as KF-05 and lost its old ID. The 30 Nov test result in `verification-2026-11-30.md` and the comment in `apps/placements/test_flow.py` still call it KD-08; both mean KF-05.
 
 ## Final disposition of KD-13 and KD-14
 
@@ -48,7 +50,7 @@ Evidence:
   - PR #5 (author Atul, merged as 56ff15a): approved by Tharun after checking it against the code.
   - CI passed on `main` for both merge commits; see `evidence/fresh-clone-main-56ff15a-log.txt`.
 - **What cannot be changed.** PR #1 (merged by its author with no review) and PR #3 (Copilot comment only) stay as they are in the history. The post-merge review of PRs #1–#3 listed under "Sources" above covered them instead.
-- **Remaining gap (KD-15).** Approvals are not dismissed when new commits arrive, and that already happened on PR #4. Changing the setting and asking Kunal for a review are team decisions, so this file only records them.
+- **Remaining gap (KD-15).** Approvals are not dismissed when new commits arrive, and that already happened on PR #4. The team recommends turning on "Dismiss stale approvals"; that change needs separate authorization and has not been made. Kunal has been asked for a retrospective review of daf2a3a.
 
 ### KD-14 (clone-to-running time): Resolved; target met
 Evidence: `evidence/fresh-clone-main-56ff15a-log.txt` (the console output of the timed run), with the smoke result and server log beside it.

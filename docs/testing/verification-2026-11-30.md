@@ -9,7 +9,7 @@ Run by Tharun on branch `tharun`, merged into `main` by PR #4 (810a54d). The pos
 
 ## Automated tests
 `python manage.py makemigrations --check --dry-run`, `python manage.py check` and `python manage.py test`:
-**182 tests, OK** (final run 129.0 s, after the KD-08 fix; an earlier run was 231.9 s). No missing migrations; system check clean.
+**182 tests, OK** (final run 129.0 s, after the KD-08 fix, now KF-05 in `known-defects.md`; an earlier run was 231.9 s). No missing migrations; system check clean.
 
 ## DT-6 dataset (NFR4 named dataset)
 `python manage.py seed_bulk` creates exactly **100 students, 20 published opportunities and 300 applications**. It also creates 10 placements and puts the rest into a Submitted / Under Review / Shortlisted / Declined mix. All of it is built through the real services under `@bulk.interntrack.example`.
