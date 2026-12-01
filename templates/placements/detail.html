@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Placement: {{ placement.student.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'placements:list' %}">&larr; Back to placements</a></p>
+<h1>Placement: {{ placement.student.name }}</h1>
+<p class="lead">{{ placement.opportunity.title }} ({{ placement.opportunity.organization.name }})</p>
+
+<div class="panel">
+  <dl class="facts">
+    <dt>Status</dt><dd>{% include "includes/status.html" with value=placement.state label=placement.get_state_display %}</dd>
+    <dt>Mentor</dt><dd>{{ placement.mentor.name }}</dd>
+    <dt>Dates</dt><dd>{{ placement.start_date|date:"j M Y" }} to {{ placement.end_date|date:"j M Y" }}</dd>
+    {% if placement.completed_at %}<dt>Completed</dt><dd><time datetime="{{ placement.completed_at|date:'c' }}">{{ placement.completed_at|date:"j M Y, H:i T" }}</time> by {{ placement.completed_by.name }}</dd>{% endif %}
+    <dt>Check-ins</dt><dd>{% if overdue_weeks %}<span class="status status--overdue">Overdue</span> No check-in for the week of {% for week in overdue_weeks %}{{ week|date:"j M Y" }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}On track{% endif %}</dd>
+  </dl>
+</div>
+
+<h2>Learning goals</h2>
+<ol>
+  {% for goal in goals %}<li>{{ goal.text }}</li>{% endfor %}
+</ol>
+
+<h2>Weekly check-ins and mentor feedback</h2>
+{% if checkins %}
+<div class="tablewrap">
+<table class="data">
+  <caption>Newest week first. Read only: only the assigned mentor can reply.</caption>
+  <thead><tr><th scope="col">Week of</th><th scope="col">Goal</th><th scope="col">Completed</th><th scope="col">Blocker</th><th scope="col">Next step</th><th scope="col">Mentor feedback</th></tr></thead>
+  <tbody>
+  {% for c in checkins %}
+    <tr>
+      <td>{{ c.week_start|date:"j M Y" }}</td>
+      <td>{{ c.goal.text }}</td>
+      <td>{{ c.accomplishment|linebreaksbr }}</td>
+      <td>{{ c.blocker|default:"None" }}</td>
+      <td>{{ c.next_step }}</td>
+      <td>{% if c.feedback %}{{ c.feedback.comment }}<br><span class="meta">{{ c.feedback.mentor.name }}, <time datetime="{{ c.feedback.responded_at|date:'c' }}">{{ c.feedback.responded_at|date:"j M Y" }}</time></span>{% else %}<em>Waiting for mentor</em>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No check-ins yet.</p>
+{% endif %}
+
+{% if placement.state == "ACTIVE" and checkins %}
+<form method="post" action="{% url 'placements:complete' placement.pk %}">{% csrf_token %}<input type="hidden" name="next" value="detail">
+  <button class="btn" type="submit">Mark completed<span class="visually-hidden"> for {{ placement.student.name }}</span></button>
+</form>
+{% endif %}
+{% endblock %}

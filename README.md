@@ -258,8 +258,36 @@ python manage.py runserver
 The server runs at <http://127.0.0.1:8000/> until you press **Ctrl+C**.
 To use another port: `python manage.py runserver 8001`.
 
-> Visiting `/` itself shows a 404 page for now. No home page exists yet in
-> DT-1. Use `/health/` or `/admin/`.
+### Demo data and sign-in
+
+```bash
+python manage.py seed_demo     # synthetic accounts + opportunities; safe to re-run
+```
+
+It prints the demo accounts (coordinator, three organization reps, four
+students, all `@demo.interntrack.example`) and their shared password. Sign in
+at <http://127.0.0.1:8000/login/>; `/` sends each role to its own start page.
+`seed_demo` refuses to run when `DJANGO_DEBUG` is off.
+
+The seed also prepares the rest of the journey:
+- `student3` (Neha) is Under Review with a Select recommendation, so the
+  coordinator can select her live.
+- `student4` (Vikram) has a running placement with 3 goals, one check-in
+  answered by `ravi.rep`, and one overdue week. The coordinator queue shows it.
+
+Only the CSV export (FR11) is not built yet. It answers **501 "not available
+yet"**.
+
+### Volume data, performance and the live journey check
+
+```bash
+python manage.py seed_bulk                              # exactly 100 students / 20 opportunities / 300 applications (DT-6)
+python tools/perf_check.py http://127.0.0.1:8000 10 5   # p95 per page, 5 concurrent users (DT-9, NFR4)
+python tools/live_smoke.py http://127.0.0.1:8000        # full demo journey over HTTP (DT-16); needs seed_demo
+```
+
+Bulk accounts use `@bulk.interntrack.example` and the same demo password.
+Evidence and known limitations are in `docs/testing/`.
 
 ## 9. Health endpoint
 
@@ -390,6 +418,14 @@ stop the other process.
 The database user cannot create the test database. With the provided
 Docker setup the user is a superuser, so this happens only with a
 custom/external PostgreSQL. Grant it with `ALTER USER <user> CREATEDB;`.
+
+#### `InconsistentMigrationHistory: Migration admin.0001_initial is applied before its dependency accounts.0001_initial`
+Your local database was created before InternTrack switched to its own user
+model (DT-3). It is a one-time fix. If the database holds nothing you need
+(check first; back it up with
+`docker compose exec db pg_dump -U interntrack interntrack > backup.sql`), recreate it:
+`docker compose exec db psql -U interntrack -d postgres -c "DROP DATABASE interntrack;" -c "CREATE DATABASE interntrack;"`
+then run `python manage.py migrate` and `python manage.py seed_demo`.
 
 ## 12. Project structure
 
