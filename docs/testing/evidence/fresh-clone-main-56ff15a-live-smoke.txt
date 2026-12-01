@@ -1,0 +1,37 @@
+PASS rep login lands on /org/opportunities/
+PASS rep submits for review
+PASS coordinator lands on Needs action queue
+PASS coordinator approves -> published
+PASS student lands on opportunity list
+PASS deadline shown in IST
+PASS student applies -> receipt on My applications
+PASS second apply blocked
+PASS student cannot open coordinator queue (404)
+PASS rep got APP_SUBMITTED notice
+PASS rep recommends Select
+PASS coordinator sees recommendation
+PASS coordinator moves to Under Review
+PASS coordinator selects -> placement + goals
+PASS second selection blocked
+PASS student sees public reason, not internal note
+PASS student sees placement goals and mentor
+PASS student submits weekly check-in
+PASS second check-in same week blocked
+PASS same-org non-mentor sees no check-in
+PASS assigned mentor sees check-in
+PASS non-mentor feedback POST is 404
+PASS mentor sends feedback
+PASS student sees mentor feedback
+PASS student notices: status change + placement + feedback
+PASS queue shows overdue check-ins (seeded)
+PASS placements list filters overdue
+PASS coordinator reads check-in + mentor feedback (AC8.3)
+PASS mentor cannot open coordinator placement detail
+PASS queue decision count (3) equals linked list count
+PASS coordinator completes placement
+PASS student placement read-only after completion
+PASS no check-in after completion
+PASS other org rep gets 404 on applicants
+PASS logout returns to login
+PASS after logout queue requires login
+ALL SMOKE CHECKS PASSED
