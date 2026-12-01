@@ -130,3 +130,14 @@ The 12 reviewed application-domain tables map to D1–D5. The restore count of 2
 Measured overall p95 meets 2 seconds in the five documented runs, with slower login and host-load-dependent per-page tails disclosed in KD-01/KD-02. All 21 restored table counts matched. These qualifications remain in the report.
 
 Tharun reports KAN-45/46 implementation feasibility confirmed and Done; screenshots of the main journey are still to follow. FR11 export, NVDA and outstanding policy decisions must retain their current limitations until separate evidence closes them.
+
+
+## PR 6 documentation handover review 1 December 2026
+
+Reviewed PR #6 at a32ad635b9ce90b32efe20cbceadb0461bd328b4. Its changed paths are confined to docs/testing. The updated verification record and copied run output now substantiate the reported 183-test post-merge run, 36/36 smoke checks and 128.2-second clone-to-migrated-database timing at main 56ff15a. Python, Docker and the PostgreSQL image were already installed; timing excludes starting the server. These are inspected recorded results, without independent test execution.
+
+KD-13 and KD-14 have explicit resolved dispositions. KD-15 remains open for stale-approval handling and retrospective notice-code review. Policy decisions KD-05/06/07, FR11 export and NVDA remain separately tracked.
+
+The inventory contains 18 journey screenshots with provenance and a capture server log. The README explicitly discloses pre-start-date check-in behaviour (KD-06) and the unimplemented CSV control (KD-09). Images were inventoried; visual verification remains pending. The screenshot sequence ends at coordinator placement detail; completion evidence comes from the smoke test.
+
+Source: https://github.com/gundatharuntej2006-hue/InternTrack/pull/6 . Evidence is on the PR head while PR #6 remains open. Final report image selection, visual inspection and merge status must be checked before export.
