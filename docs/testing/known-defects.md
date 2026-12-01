@@ -46,12 +46,12 @@ Evidence:
 - **PRs merged under protection.**
   - PR #4 (merged as 810a54d): approved by Atul (atuldhull).
   - PR #5 (author Atul, merged as 56ff15a): approved by Tharun after checking it against the code.
-  - CI passed on `main` for both merge commits; see `evidence/fresh-clone-main-56ff15a.log`.
+  - CI passed on `main` for both merge commits; see `evidence/fresh-clone-main-56ff15a-log.txt`.
 - **What cannot be changed.** PR #1 (merged by its author with no review) and PR #3 (Copilot comment only) stay as they are in the history. The post-merge review of PRs #1–#3 listed under "Sources" above covered them instead.
 - **Remaining gap (KD-15).** Approvals are not dismissed when new commits arrive, and that already happened on PR #4. Changing the setting and asking Kunal for a review are team decisions, so this file only records them.
 
 ### KD-14 (clone-to-running time): Resolved; target met
-Evidence: `evidence/fresh-clone-main-56ff15a.log` (the console output of the timed run), with the smoke result and server log beside it.
+Evidence: `evidence/fresh-clone-main-56ff15a-log.txt` (the console output of the timed run), with the smoke result and server log beside it.
 
 | Run | Clone → migrated database | Tests | Other checks |
 |---|---|---|---|

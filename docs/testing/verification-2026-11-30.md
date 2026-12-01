@@ -61,9 +61,9 @@ Recovery time (backup + restore) was about 6 s at this data size. The drill data
 After PR #4 and PR #5 were merged, a fresh clone of `main` followed the README Quick start, run in an isolated Docker project. It ran on 30 Nov 2026, 23:39–23:45 IST.
 
 **Evidence files** (in `docs/testing/evidence/`):
-- `fresh-clone-main-56ff15a.log`: the script, and its console output copied exactly. Also includes the health and smoke results, the CI run IDs, and the earlier 3 min 49 s run on branch `tharun` for comparison.
+- `fresh-clone-main-56ff15a-log.txt`: the script, and its console output copied exactly. Also includes the health and smoke results, the CI run IDs, and the earlier 3 min 49 s run on branch `tharun` for comparison.
 - `fresh-clone-main-56ff15a-live-smoke.txt`: the `tools/live_smoke.py` output, as written by that run.
-- `fresh-clone-main-56ff15a-server.log`: the server request log during the smoke run.
+- `fresh-clone-main-56ff15a-server-log.txt`: the server request log during the smoke run.
 
 | Step | Result |
 |---|---|

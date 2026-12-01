@@ -8,7 +8,7 @@ Captured by Tharun (Member 4) on 1 December 2026, 10:22–10:26 IST, from the ru
 - **Database:** a separate database, `interntrack_screens`, in the developer PostgreSQL container. It was created with `migrate` and then `seed_demo`, so it starts with only the synthetic demo data. The developer database was not used.
 - **Browser:** Microsoft Edge, driven by Playwright, at 1280 px wide. Each picture is a full-page capture.
 - **What happened:** every step was a real form submission through the UI. The script checked each step's success message before taking the next picture.
-- **Server errors:** `capture-server.log` is the server's request log for the whole run. It has 0 HTTP 5xx responses and 0 tracebacks. The only 404s are the browser asking for `/favicon.ico`.
+- **Server errors:** `capture-server-log.txt` is the server's request log for the whole run. It has 0 HTTP 5xx responses and 0 tracebacks. The only 404s are the browser asking for `/favicon.ico`.
 - **Privacy:** login pages were not captured, so no password appears. All people and organizations are synthetic: `seed_demo` accounts under `demo.interntrack.example`, with organizations labelled "(synthetic)".
 
 ## The journey
