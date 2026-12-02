@@ -156,3 +156,13 @@ PR #6 screenshot inventory is available, but image rendering through the file co
 
 ## PR 6 visual review completed 1 December 2026
 All 18 supplied journey PNGs were opened and visually inspected. Text, forms, state transitions, three placement goals, check-in and mentor feedback are legible, with no blocking clipping or overlap observed. The synthetic-data labels are visible. The pre-start check-in and CSV limitations remain disclosed in the evidence README. Screenshots end at active placement detail; completion is supported separately by the smoke record. Very tall decision-form captures should be cropped or placed across report pages to retain text legibility. Screenshot review is complete for the inspected evidence; final PDF layout review remains pending.
+
+
+## Closure reconciliation 2 December 2026
+Verified PR #6 merged at db333c0b32fb080a6f3ccb38c3bfc11a3b6bed0e and PR #7 at c57d4b840516de4dbcae1a029832f4fe1a00a0f6. Final testing evidence and screenshots from PR #6 are now on main. The completed 18-image visual review stands.
+
+Kunal’s PR #4 retrospective COMMENT review covers daf2a3a, a87f942 and 423bb9a with no blocking findings. It closes that review action, while KD-15’s stale-approval setting remains open. Preserve NVDA, FR11, zero real participants, prototype-policy and deployment/performance limitations.
+
+PR #8 is open and documents those dispositions. Its wording was inspected; source policy references require reconciliation because the inspected merged state-rules.md still contains pending sponsor/one-feedback wording. Treat prototype decisions as qualified Jira handovers until the canonical document is reconciled.
+
+Submission cutoff, channel and receipt have not been supplied or confirmed. The historical 27 November target is elapsed; submission status remains unconfirmed.
