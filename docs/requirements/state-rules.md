@@ -2,9 +2,11 @@
 
 ## Prototype decisions — 1 December 2026
 
-Requirements-owner clarification of KD-05/06/07 against integrated main 56ff15a.
-These decisions apply to the synthetic demo. Department validation and whole-team
-baseline approval remain pending. Public status labels do not change.
+Requirements-owner clarification of KD-05/06/07 against the integrated prototype.
+These are the current rules for the synthetic demo and supersede conflicting
+proposed or unresolved wording below. Department validation and whole-team
+baseline approval remain pending; do not describe these interpretations as
+department- or sponsor-approved policy. Public status labels do not change.
 
 - KD-05: accept the minimum of one goal-linked check-in before coordinator
   completion. The coordinator treats the latest note as final; no separate final
@@ -18,7 +20,8 @@ baseline approval remain pending. Public status labels do not change.
   selection may therefore produce immediate overdue flags. Disclose this known
   limitation; it is not proof of student fault. A future change to count from the
   later of selection and planned start needs a change request and boundary tests.
-- Retain one feedback per check-in in the MVP. Only the assigned mentor responds.
+- MVP interpretation: retain one feedback per check-in, written by the assigned
+  mentor only. Whole-team baseline approval remains pending.
 
 These explicit prototype interpretations supersede the corresponding unresolved
 demo rules below. They do not constitute sponsor approval or real-user evidence.
@@ -62,9 +65,9 @@ Every coordinator-confirmed transition records immutable previous/new state, act
 | From | Actor/action | To | Guard |
 | --- | --- | --- | --- |
 | New | Successful coordinator selection | Active | One per selected application; mentor and 2-3 goals; at most one Active per student |
-| Active | Coordinator completes | Completed | Final check-in exists; completion actor/time recorded |
+| Active | Coordinator completes | Completed | At least one goal-linked check-in exists; the latest is treated as final; completion actor/time recorded |
 
-Completed is terminal; decline never creates placement. The definition of final check-in and whether mentor acknowledgment is required for completion needs sponsor review; do not claim it is resolved. Proposed check-in week begins Monday in project timezone; one note per placement/week. A goal must belong to the same placement. Only assigned mentor writes feedback.
+Completed is terminal; decline never creates placement. For this prototype, the coordinator may complete after at least one goal-linked check-in and treats the latest note as final; there is no separate final flag and mentor acknowledgment is not required. Check-ins are accepted while Active, including outside nominal start/end dates, for the server-derived current IST week; users cannot backdate. Completed placements reject new notes. This does not establish attendance within the planned date range. The prototype allows one note per placement/week, with the week beginning Monday in IST. A goal must belong to the same placement. Only the assigned mentor writes the single feedback per check-in. These interpretations remain subject to whole-team baseline approval and department validation.
 
 ## Public wording examples
 
@@ -83,6 +86,6 @@ Actual reasons must be specific and approved by coordinator; templates are examp
 
 Three roles are STUDENT, COORDINATOR and ORG_REP. Mentor access is granted by assignment to an ORG_REP account. Each representative belongs to one organization, and each organization may have multiple representatives. Same-organization membership alone does not grant access to every placement or permit feedback for an unassigned student.
 
-Atul's v0.1 schema and forms use the same Opportunity, Application and Placement display labels and transition graph. No label changes are requested. Overdue is a calculated follow-up flag. One feedback per check-in remains a team decision. OpportunityEvent supports retained opportunity history, with migration feasibility to be confirmed by Tharun.
+Atul's v0.1 schema and forms use the same Opportunity, Application and Placement display labels and transition graph. No label changes are requested. Overdue is a calculated follow-up flag. One assigned-mentor feedback per check-in is the current MVP interpretation; whole-team approval is pending. OpportunityEvent supports retained opportunity history, with migration feasibility to be confirmed by Tharun.
 
 Changes from v0.1 clarify the decline recommendation gate and mentor/organization policy. These are requirements-owner prototype decisions derived from the proposal and schema review. Department validation and whole-team sign-off are still pending. Actual Jira references are KAN-44 wireframes, KAN-45 schema, KAN-46 contracts, KAN-47/48 templates, KAN-28 repository and KAN-29 CI.
