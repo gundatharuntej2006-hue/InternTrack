@@ -81,7 +81,7 @@ As an intern, I want a brief weekly note tied to a learning goal and an assigned
 - AC8.1 Student with an Active placement submits accomplishment, blocker and next step for a week and one goal belonging to that placement; one note per placement/week is enforced server-side.
 - AC8.2 Invalid goal ownership, inactive placement, cross-student or duplicate submission is rejected without a new note.
 - AC8.3 Assigned mentor can respond to that note; unassigned users cannot. Student owner, assigned mentor and coordinator can read the permitted note/response.
-- AC8.4 Coordinator alone can complete Active placement after final check-in; Completed cannot accept new weekly submissions under the proposed MVP contract.
+- AC8.4 Coordinator alone can complete an Active placement after at least one goal-linked check-in; the latest check-in is treated as final, with no separate final flag or mentor acknowledgment required. Completed placements reject new check-ins. This is the synthetic-demo interpretation for KD-05/KD-06 in `state-rules.md`; department validation and whole-team baseline approval remain pending.
 
 ### FR9 / US-09 - Needs-action queue (Should; basic pending list required)
 As a coordinator, I want pending proposals, pending decisions and overdue check-ins in one place.
@@ -123,7 +123,7 @@ User has server-trusted role and optional organization; Opportunity belongs to o
 
 ## 6. Baseline gate and change control
 
-RA-7 requires review of RA-5, RA-6 and Member 2's schedule check. Sign-off entries need reviewer/date/decision/evidence. Current decisions: pending for all members and sponsor. Interview assumptions remain unvalidated. Resolve deadline timezone/boundary, overdue week calendar, publication recipients, returned-edit policy, direct-decline path, mentor assignment, and compressed delivery plan before final approval.
+RA-7 requires review of RA-5, RA-6 and Member 2's schedule check. Sign-off entries need reviewer/date/decision/evidence. Whole-team baseline approval remains pending in KAN-19. Requirements-owner prototype interpretations KD-05/06/07 are recorded in `state-rules.md` and govern the synthetic demo; they are not department-validated policy. Interview assumptions remain unvalidated. Publication-recipient policy, returned-edit policy and compressed-schedule acceptance remain review items before final approval.
 
 MoSCoW: Must FR1-FR8, minimum pending coordinator list and essential security/integrity; Should full FR9/FR10; Could FR11 and configurable reminders; Won't this delivery: excluded integrations/features in section 2. Release gate: reproducible end-to-end synthetic journey, duplicate/late and unauthorized rejection, transaction/history integrity, reviewed critical defects and explicit known limitations. No signed baseline exists yet.
 
