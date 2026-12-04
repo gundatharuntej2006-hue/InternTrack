@@ -1,9 +1,9 @@
-{# Labelled status tracker. Usage: {% steps "application" app.status as s %}{% include "includes/steps.html" with steps=s %} #}
+{# Labelled status tracker. Usage: {% steps "application" app.status app.public_events as s %}{% include "includes/steps.html" with steps=s %} #}
 <ol class="steps" aria-label="Progress">
   {% for s in steps %}
   <li class="steps__item steps__item--{{ s.state }}"{% if s.state == "now" or s.state == "stopped" %} aria-current="step"{% endif %}>
-    <span class="steps__dot" aria-hidden="true">{% if s.state == "done" %}✓{% elif s.state == "stopped" %}✕{% else %}{{ forloop.counter }}{% endif %}</span>
-    <span class="steps__label">{{ s.label }}{% if s.state == "now" %}<span class="visually-hidden"> (current)</span>{% elif s.state == "done" %}<span class="visually-hidden"> (done)</span>{% endif %}</span>
+    <span class="steps__dot" aria-hidden="true">{% if s.state == "done" %}✓{% elif s.state == "stopped" %}✕{% elif s.state == "skipped" %}–{% else %}{{ forloop.counter }}{% endif %}</span>
+    <span class="steps__label">{{ s.label }}{% if s.state == "now" %}<span class="visually-hidden"> (current)</span>{% elif s.state == "done" %}<span class="visually-hidden"> (done)</span>{% elif s.state == "skipped" %}<span class="visually-hidden"> (skipped)</span>{% endif %}</span>
   </li>
   {% endfor %}
 </ol>

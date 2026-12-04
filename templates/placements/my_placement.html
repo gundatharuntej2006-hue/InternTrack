@@ -29,7 +29,7 @@
     <li class="wk wk--{{ w.state }}{% if w.is_now %} wk--now{% endif %}">
       <span class="wk__n">W{{ w.number }}</span>
       <span class="wk__d">{{ w.monday|date:"j M" }}</span>
-      <span class="wk__s">{% if w.state == "replied" %}Mentor replied{% elif w.state == "waiting" %}Sent, waiting{% elif w.state == "missing" %}Missed{% elif w.state == "due" %}Due now{% else %}Upcoming{% endif %}</span>
+      <span class="wk__s">{% if w.state == "replied" %}Mentor replied{% elif w.state == "waiting" %}Sent, waiting{% elif w.state == "missing" %}Overdue{% elif w.state == "grace" %}Not sent, still open{% elif w.state == "due" %}Due now{% elif w.state == "outside" %}Not required{% else %}Upcoming{% endif %}</span>
     </li>
     {% endfor %}
   </ol>

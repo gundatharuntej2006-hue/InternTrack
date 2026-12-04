@@ -63,7 +63,9 @@ class DemoJourneyTests(TestCase):
         self.assertContains(response, "Great match")
         self.assertNotContains(response, "PRIVATE-NOTE-TEXT")
         self.assertNotContains(response, "PRIVATE-REC-TEXT")
-        placement = Placement.objects.get(application=app)
+        # Under review -> Selected: the tracker must not claim the application was shortlisted
+        self.assertContains(response, "Shortlisted<span class=\"visually-hidden\"> (skipped)</span>", html=False)
+        placement =Placement.objects.get(application=app)
         goal = placement.goals.first()
         self.assertContains(self.act(w.student, "get", "/my/placement/"), "Build one report")
         self.act(w.student, "post", "/my/placement/checkin/",

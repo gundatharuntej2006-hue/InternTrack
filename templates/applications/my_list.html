@@ -10,7 +10,7 @@
     <h2>{{ app.opportunity.title }}</h2>
     <p class="meta">{{ app.opportunity.organization.name }} | Current status:
       {% include "includes/status.html" with value=app.status label=app.get_status_display %}</p>
-    {% steps "application" app.status as app_steps %}{% include "includes/steps.html" with steps=app_steps %}
+    {% steps "application" app.status app.public_events as app_steps %}{% include "includes/steps.html" with steps=app_steps %}
 
     <h3 class="visually-hidden">Status history</h3>
     <ol class="timeline">
