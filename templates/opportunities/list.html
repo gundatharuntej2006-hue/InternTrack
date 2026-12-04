@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Opportunities{% endblock %}
 {% block content %}
 <h1>Internship opportunities</h1>
@@ -14,16 +15,27 @@
 
 {% if page_obj.object_list %}
 <p class="meta" role="status">{{ page_obj.paginator.count }} opportunit{{ page_obj.paginator.count|pluralize:"y,ies" }} found.</p>
-<ul class="cards">
+<ul class="cards cards--opps" data-filterable>
   {% for opp in page_obj %}
-  <li class="card">
+  {% with days=opp.deadline|days_until %}
+  <li class="card card--opp" data-tilt data-search="{{ opp.title|lower }} {{ opp.organization.name|lower }} {{ opp.location|lower }}">
+    <div class="opp__head">
+      <span class="opp__org">{{ opp.organization.name }}</span>
+      <span class="chip">{{ opp.get_mode_display }}{% if opp.location %} · {{ opp.location }}{% endif %}</span>
+    </div>
     <h2><a href="{% url 'opportunities:detail' opp.pk %}">{{ opp.title }}</a></h2>
-    <p class="meta">{{ opp.organization.name }} | {{ opp.get_mode_display }}{% if opp.location %}, {{ opp.location }}{% endif %}</p>
     <p class="meta"><strong>Eligibility:</strong> {{ opp.eligibility|truncatechars:120 }}</p>
-    <p class="meta"><strong>Apply by:</strong> <time datetime="{{ opp.deadline|date:'c' }}">{{ opp.deadline|date:"j M Y, H:i T" }}</time></p>
+    <div class="deadline deadline--{{ days|urgency }}">
+      <div class="deadline__row"><span>{% if days == 0 %}Closes today{% else %}Closes in {{ days }} day{{ days|pluralize }}{% endif %}</span>
+        <span class="meta"><strong>Apply by:</strong> <time datetime="{{ opp.deadline|date:'c' }}">{{ opp.deadline|date:"j M Y, H:i T" }}</time></span></div>
+      <div class="deadline__bar" aria-hidden="true"><i style="width:{{ days|pct_of:30 }}%"></i></div>
+    </div>
+    <a class="btn btn--primary card__cta" href="{% url 'opportunities:detail' opp.pk %}">View &amp; apply<span class="visually-hidden"> for {{ opp.title }}</span></a>
   </li>
+  {% endwith %}
   {% endfor %}
 </ul>
+<p class="empty" data-filter-empty hidden>No opportunity on this page matches what you typed.</p>
 {% include "includes/pagination.html" %}
 {% else %}
 <p class="empty">No published opportunities match your filters.</p>

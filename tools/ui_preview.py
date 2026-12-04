@@ -60,7 +60,8 @@ settings.configure(
     INSTALLED_APPS=["django.contrib.staticfiles"], STATIC_URL="../../static/",
     TEMPLATES=[{"BACKEND": "django.template.backends.django.DjangoTemplates",
                 "DIRS": [str(HERE / "templates")],
-                "OPTIONS": {"string_if_invalid": "[[MISSING %s]]"}}],
+                "OPTIONS": {"string_if_invalid": "[[MISSING %s]]",
+                            "libraries": {"ui": "templatetags.ui"}}}],
 )
 django.setup()
 

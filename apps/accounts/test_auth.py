@@ -131,7 +131,8 @@ class AccessControlTests(TestCase):
         cls.users = {"STUDENT": cls.w.student, "COORDINATOR": cls.w.coordinator, "ORG_REP": cls.w.rep}
 
     def test_anonymous_is_sent_to_login(self):
-        for url in sum(self.PAGES.values(), []) + ["/", "/notices/"]:
+        # "/" is the public landing page when signed out (apps/core/test_landing.py); every other page needs login.
+        for url in sum(self.PAGES.values(), []) + ["/notices/"]:
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertRedirects(response, f"{LOGIN}?next={url}", fetch_redirect_response=False)
