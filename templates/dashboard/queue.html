@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Needs action{% endblock %}
 {% block content %}
-<h1>Needs action</h1>
+{% now "G" as hour %}
+<h1 class="greeting">{% if hour|add:0 < 12 %}Good morning{% elif hour|add:0 < 17 %}Good afternoon{% else %}Good evening{% endif %}, {% firstof user.name user.email %}.</h1>
+<p class="lead">{% if counts.pending_decisions or counts.pending_opportunities or counts.overdue_checkins %}Needs action today: {{ counts.pending_decisions }} application{{ counts.pending_decisions|pluralize }} waiting for your decision{% if counts.overdue_checkins %} and {{ counts.overdue_checkins }} overdue check-in{{ counts.overdue_checkins|pluralize }}{% endif %}.{% else %}Needs action today: nothing. Every queue is clear.{% endif %} <span class="nowrap">{% now "l j F" %}</span>.</p>
 <ul class="counters">
   <li><a href="{% url 'opportunities:review_list' %}"><strong>{{ counts.pending_opportunities }}</strong> opportunities waiting for review</a></li>
   <li><a href="{% url 'applications:review_list' %}?status=OPEN"><strong>{{ counts.pending_decisions }}</strong> applications waiting for a decision</a></li>
@@ -9,16 +11,38 @@
 </ul>
 
 {% if items %}
-<div class="tablewrap">
-<table class="data" aria-label="Items that need action">
-  <caption>Oldest first</caption>
-  <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Waiting since</th></tr></thead>
-  <tbody>
-  {% for item in items %}
-    <tr><td><a href="{{ item.url }}">{{ item.label }}</a></td><td>{{ item.kind }}</td><td>{{ item.since|timesince }} ago</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<h2 id="board-title">Work through it, oldest first</h2>
+<div class="board" aria-labelledby="board-title">
+  <section class="board__col board__col--review" aria-labelledby="col-review">
+    <h3 id="col-review">Openings to review</h3>
+    <ul class="board__list">
+      {% for item in items %}{% if "Opportunity" in item.kind %}
+      <li class="task"><p class="task__title">{{ item.label }}</p><p class="task__meta">{{ item.kind }} · waiting {{ item.since|timesince }}</p>
+        <a class="btn btn--sm btn--primary" href="{{ item.url }}">Review<span class="visually-hidden"> {{ item.label }}</span></a></li>
+      {% endif %}{% endfor %}
+    </ul>
+    <p class="board__empty">Nothing to review.</p>
+  </section>
+  <section class="board__col board__col--decide" aria-labelledby="col-decide">
+    <h3 id="col-decide">Decisions waiting</h3>
+    <ul class="board__list">
+      {% for item in items %}{% if "Application" in item.kind %}
+      <li class="task"><p class="task__title">{{ item.label }}</p><p class="task__meta">{{ item.kind }} · waiting {{ item.since|timesince }}</p>
+        <a class="btn btn--sm btn--primary" href="{{ item.url }}">Decide<span class="visually-hidden"> on {{ item.label }}</span></a></li>
+      {% endif %}{% endfor %}
+    </ul>
+    <p class="board__empty">No decisions waiting.</p>
+  </section>
+  <section class="board__col board__col--chase" aria-labelledby="col-chase">
+    <h3 id="col-chase">Overdue check-ins</h3>
+    <ul class="board__list">
+      {% for item in items %}{% if "check-in" in item.kind %}
+      <li class="task task--alert"><p class="task__title">{{ item.label }}</p><p class="task__meta">{{ item.kind }} · since {{ item.since|timesince }}</p>
+        <a class="btn btn--sm btn--danger" href="{{ item.url }}">Open placement<span class="visually-hidden"> for {{ item.label }}</span></a></li>
+      {% endif %}{% endfor %}
+    </ul>
+    <p class="board__empty">Everyone is on track.</p>
+  </section>
 </div>
 {% else %}
 <p class="empty">Nothing needs your action right now.</p>

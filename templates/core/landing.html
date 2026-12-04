@@ -1,0 +1,174 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InternTrack | Internships, from opening to final week</title>
+  <meta name="description" content="InternTrack is the department's one place to post, review, apply for, place and follow internships.">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+</head>
+<body class="landing">
+<a class="skip" href="#main">Skip to main content</a>
+{# Full-screen 3D journey behind the page (loads only with WebGL and without reduced motion). The page below is complete without it. #}
+<div class="scene" data-island="landing" aria-hidden="true"></div>
+
+<header class="lnav">
+  <a class="logo" href="/">InternTrack</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#journey">How it works</a></li>
+      <li><a href="#roles">Who it is for</a></li>
+      <li><a href="#trust">Built to be used</a></li>
+    </ul>
+  </nav>
+  <a class="btn btn--primary" href="{% url 'accounts:login' %}">Sign in</a>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__bg" aria-hidden="true"><span class="blob blob--a"></span><span class="blob blob--b"></span><span class="blob blob--c"></span></div>
+    <div class="hero__copy" data-reveal>
+      <h1 id="hero-title">Every internship, from opening to final week.</h1>
+      <p class="hero__sub">One place for the department to post openings, review applications, place students and follow their weekly progress, with every decision and reason kept on record.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="{% url 'accounts:login' %}">Sign in to InternTrack</a>
+        <a class="btn btn--lg btn--ghost" href="#journey">See how it works</a>
+      </div>
+      <p class="hero__note">Accounts are created by the internship coordinator. Use your university email.</p>
+    </div>
+
+    {# A live fragment of the product: one application moving through its real statuses. #}
+    <div class="stage" data-ui aria-label="Example: an application moving from Submitted to Selected" role="img">
+      <div class="ui-card ui-card--opp" data-float>
+        <p class="ui-kicker">Northwind Analytics</p>
+        <p class="ui-title">Data Analyst Intern</p>
+        <p class="ui-meta">Remote · Apply by 22 Dec 2026, 17:00 IST</p>
+      </div>
+      <div class="ui-card ui-card--app">
+        <div class="ui-row"><span class="ui-avatar" aria-hidden="true">PS</span><div><p class="ui-title">Priya Student</p><p class="ui-meta">Year 3 · SQL, Python</p></div></div>
+        <ol class="ui-steps" data-steps>
+          <li class="is-done"><span class="status status--submitted">Submitted</span></li>
+          <li><span class="status status--under_review">Under Review</span></li>
+          <li><span class="status status--shortlisted">Shortlisted</span></li>
+          <li><span class="status status--selected">Selected</span></li>
+        </ol>
+        <p class="ui-reason" data-reason>Application received.</p>
+      </div>
+      <div class="ui-card ui-card--checkin" data-float>
+        <p class="ui-kicker">Week of 5 Jan · Goal 1</p>
+        <p class="ui-body">Cleaned the sales dataset and found 3 duplicate regions.</p>
+        <p class="ui-feedback"><span class="ui-avatar ui-avatar--sm" aria-hidden="true">RR</span>“Good progress. Try grouping by month next.”</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="journey" id="journey" aria-labelledby="journey-title">
+    <div class="section-head" data-reveal>
+      <h2 id="journey-title">Five steps, one record.</h2>
+      <p>Each step hands over to the next, so nobody chases a spreadsheet or an email thread.</p>
+    </div>
+    <ol class="journey__track" data-track>
+      <li data-reveal><span class="journey__dot" aria-hidden="true"></span><h3>Post</h3><p>An organisation drafts an opening, saves it as often as it likes, then submits it for review.</p></li>
+      <li data-reveal><span class="journey__dot" aria-hidden="true"></span><h3>Review</h3><p>The coordinator approves it for students or returns it with a written reason.</p></li>
+      <li data-reveal><span class="journey__dot" aria-hidden="true"></span><h3>Apply</h3><p>Students see only open, approved roles, apply once, and follow every status change.</p></li>
+      <li data-reveal><span class="journey__dot" aria-hidden="true"></span><h3>Place</h3><p>The organisation recommends; the coordinator decides, and a placement with 2–3 learning goals is created.</p></li>
+      <li data-reveal><span class="journey__dot" aria-hidden="true"></span><h3>Check in</h3><p>Each week the student logs progress against a goal and the mentor replies. Missing weeks show as overdue.</p></li>
+    </ol>
+  </section>
+
+  <section class="roles" id="roles" aria-labelledby="roles-title">
+    <div class="section-head" data-reveal>
+      <h2 id="roles-title">A screen for every role.</h2>
+      <p>Three people use InternTrack, and each one opens straight onto the work that is theirs.</p>
+    </div>
+
+    <div class="role" data-reveal>
+      <div class="role__copy">
+        <h3>Coordinator</h3>
+        <p class="role__lead">Opens on what needs action today: openings to review, applications waiting for a decision and overdue check-ins, oldest first.</p>
+        <ul class="ticks"><li>Approve or return openings with a reason</li><li>Decide with the organisation's advice beside you</li><li>See every placement and who has gone quiet</li></ul>
+      </div>
+      <div class="role__ui" data-ui aria-hidden="true">
+        <p class="ui-greet">Good morning, Asha.</p>
+        <div class="ui-tiles">
+          <div class="ui-tile ui-tile--accent"><strong data-count="1">1</strong><span>opening to review</span></div>
+          <div class="ui-tile"><strong data-count="3">3</strong><span>decisions waiting</span></div>
+          <div class="ui-tile"><strong data-count="1">1</strong><span>overdue check-in</span></div>
+        </div>
+        <div class="ui-list">
+          <p><span>Vikram Student: 1 week missing</span><span class="status status--overdue">Overdue</span></p>
+          <p><span>Dashboard Design Intern</span><span class="status status--pending_review">Pending Review</span></p>
+          <p><span>Priya Student: Data Analyst Intern</span><span class="status status--submitted">Submitted</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="role role--flip" data-reveal>
+      <div class="role__copy">
+        <h3>Student</h3>
+        <p class="role__lead">Finds open roles, applies once, and always knows where an application stands and why.</p>
+        <ul class="ticks"><li>Only approved openings that are still open</li><li>A status trail with the public reason for each change</li><li>A weekly check-in against your learning goals</li></ul>
+      </div>
+      <div class="role__ui" data-ui aria-hidden="true">
+        <p class="ui-title ui-title--lg">My applications</p>
+        <div class="ui-timeline">
+          <p><b>Submitted</b><span>Application received.</span></p>
+          <p><b>Under Review</b><span>Strong analysis background.</span></p>
+          <p class="is-now"><b>Selected</b><span>Selected after the organisation's recommendation.</span></p>
+        </div>
+        <p class="ui-next"><b>Next step:</b> open your placement and submit this week's check-in.</p>
+      </div>
+    </div>
+
+    <div class="role" data-reveal>
+      <div class="role__copy">
+        <h3>Organisation and mentor</h3>
+        <p class="role__lead">Posts openings, recommends applicants, and mentors placed students through weekly feedback.</p>
+        <ul class="ticks"><li>Save drafts, fix returned openings, resubmit</li><li>Recommend Shortlist, Select or Decline with a reason</li><li>Reply to each check-in in one place</li></ul>
+      </div>
+      <div class="role__ui" data-ui aria-hidden="true">
+        <p class="ui-title ui-title--lg">Check-ins</p>
+        <div class="ui-check">
+          <p class="ui-kicker">Vikram Student · Week of 24 Nov</p>
+          <p class="ui-body">Finished the data cleaning step.</p>
+          <div class="ui-input">Your feedback<span class="caret" aria-hidden="true"></span></div>
+          <span class="ui-btn">Send feedback</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust" id="trust" aria-labelledby="trust-title">
+    <div class="section-head" data-reveal>
+      <h2 id="trust-title">Built to be used, by everyone.</h2>
+      <p>Checked on every page, not promised.</p>
+    </div>
+    <dl class="facts-grid">
+      <div data-reveal><dt>WCAG 2.2 AA</dt><dd>Every page checked for labels, contrast, keyboard use, 24px targets and phone width.</dd></div>
+      <div data-reveal><dt><span data-count="185">185</span> tests</dt><dd>Automated tests run on every change, including double-apply and double-select races.</dd></div>
+      <div data-reveal><dt>IST deadlines</dt><dd>Applications close at the exact minute shown, in India time.</dd></div>
+      <div data-reveal><dt>Reasons on record</dt><dd>Every status change keeps who made it and why; internal notes never reach students.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="cta__inner" data-reveal>
+      <h2 id="cta-title">Ready when your coordinator invites you.</h2>
+      <a class="btn btn--light btn--lg" href="{% url 'accounts:login' %}">Sign in</a>
+    </div>
+  </section>
+</main>
+
+<footer class="lfoot">
+  <p class="lfoot__name">InternTrack</p>
+  <p>Internship management for one university department. Demo data shown is synthetic.</p>
+</footer>
+<script src="{% static 'js/motion.js' %}" defer></script>
+<script type="module" src="{% static 'dist/islands.js' %}"></script>
+</body>
+</html>

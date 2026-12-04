@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}My placement{% endblock %}
 {% block content %}
 <h1>My placement</h1>
@@ -12,6 +13,29 @@
   </dl>
 </div>
 
+{% placement_weeks placement checkins this_week as weeks %}
+{% if weeks %}
+{% with total=weeks|length sent=checkins|length %}
+<section class="weeks panel" aria-labelledby="weeks-title">
+  <div class="weeks__head">
+    <div class="ring" style="--p:{{ sent|pct_of:total }}" aria-hidden="true"><span>{{ sent }}<small>/{{ total }}</small></span></div>
+    <div>
+      <h2 id="weeks-title">Weekly progress</h2>
+      <p class="meta">{% for w in weeks %}{% if w.is_now %}This is week {{ w.number }} of {{ total }}. {% endif %}{% endfor %}{{ sent }} check-in{{ sent|pluralize }} sent out of {{ total }} week{{ total|pluralize }}.</p>
+    </div>
+  </div>
+  <ol class="weeks__strip">
+    {% for w in weeks %}
+    <li class="wk wk--{{ w.state }}{% if w.is_now %} wk--now{% endif %}">
+      <span class="wk__n">W{{ w.number }}</span>
+      <span class="wk__d">{{ w.monday|date:"j M" }}</span>
+      <span class="wk__s">{% if w.state == "replied" %}Mentor replied{% elif w.state == "waiting" %}Sent, waiting{% elif w.state == "missing" %}Overdue{% elif w.state == "grace" %}Not sent, still open{% elif w.state == "due" %}Due now{% elif w.state == "outside" %}Not required{% else %}Upcoming{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endwith %}
+{% endif %}
 <h2>Learning goals</h2>
 <ol>
   {% for goal in goals %}<li>{{ goal.text }}</li>{% endfor %}

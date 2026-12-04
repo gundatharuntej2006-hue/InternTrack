@@ -63,7 +63,9 @@ class DemoJourneyTests(TestCase):
         self.assertContains(response, "Great match")
         self.assertNotContains(response, "PRIVATE-NOTE-TEXT")
         self.assertNotContains(response, "PRIVATE-REC-TEXT")
-        placement = Placement.objects.get(application=app)
+        # Under review -> Selected: the tracker must not claim the application was shortlisted
+        self.assertContains(response, "Shortlisted<span class=\"visually-hidden\"> (skipped)</span>", html=False)
+        placement =Placement.objects.get(application=app)
         goal = placement.goals.first()
         self.assertContains(self.act(w.student, "get", "/my/placement/"), "Build one report")
         self.act(w.student, "post", "/my/placement/checkin/",
@@ -72,7 +74,12 @@ class DemoJourneyTests(TestCase):
         checkin = placement.checkins.get()
         self.assertContains(self.act(w.rep, "get", "/mentor/checkins/"), "Drafted the report")
         self.act(w.rep, "post", f"/mentor/checkins/{checkin.pk}/feedback/", {"comment": "Solid draft"})
-        self.assertContains(self.act(w.student, "get", "/my/placement/"), "Solid draft")
+        page = self.act(w.student, "get", "/my/placement/")
+        self.assertContains(page, "Solid draft")
+        # weekly progress panel: titled, counts the check-in, and shows the mentor's reply in the week strip
+        self.assertContains(page, '<h2 id="weeks-title">Weekly progress</h2>', html=False)
+        self.assertContains(page, "1 check-in sent")
+        self.assertContains(page, "Mentor replied")
 
         self.act(w.coordinator, "post", f"/coordinator/placements/{placement.pk}/complete/")
         placement.refresh_from_db()
