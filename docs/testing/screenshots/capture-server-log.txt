@@ -1,0 +1,61 @@
+[01/Dec/2026 10:22:22] "GET /health/ HTTP/1.1" 200 34
+[01/Dec/2026 10:22:43] "GET /login/ HTTP/1.1" 200 1478
+[01/Dec/2026 10:22:44] "GET /static/css/app.css HTTP/1.1" 200 6222
+Not Found: /favicon.ico
+Not Found: /favicon.ico
+[01/Dec/2026 10:22:44] "GET /favicon.ico HTTP/1.1" 404 10388
+[01/Dec/2026 10:22:45] "POST /login/ HTTP/1.1" 200 1866
+[01/Dec/2026 10:23:02] "GET /login/ HTTP/1.1" 200 1478
+[01/Dec/2026 10:23:03] "GET /static/css/app.css HTTP/1.1" 200 6222
+Not Found: /favicon.ico
+Not Found: /favicon.ico
+[01/Dec/2026 10:23:03] "GET /favicon.ico HTTP/1.1" 404 10388
+[01/Dec/2026 10:23:11] "POST /login/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:12] "GET / HTTP/1.1" 302 0
+[01/Dec/2026 10:23:12] "GET /opportunities/ HTTP/1.1" 200 2981
+[01/Dec/2026 10:23:13] "GET /opportunities/ HTTP/1.1" 200 2981
+[01/Dec/2026 10:23:14] "GET /opportunities/3/ HTTP/1.1" 200 1827
+[01/Dec/2026 10:23:15] "GET /opportunities/3/apply/ HTTP/1.1" 200 2866
+[01/Dec/2026 10:23:38] "GET /login/ HTTP/1.1" 200 1478
+[01/Dec/2026 10:23:39] "GET /static/css/app.css HTTP/1.1" 200 6222
+Not Found: /favicon.ico
+Not Found: /favicon.ico
+[01/Dec/2026 10:23:39] "GET /favicon.ico HTTP/1.1" 404 10388
+[01/Dec/2026 10:23:42] "POST /login/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:42] "GET / HTTP/1.1" 302 0
+[01/Dec/2026 10:23:42] "GET /opportunities/ HTTP/1.1" 200 2981
+[01/Dec/2026 10:23:43] "GET /opportunities/ HTTP/1.1" 200 2981
+[01/Dec/2026 10:23:44] "GET /opportunities/3/ HTTP/1.1" 200 1827
+[01/Dec/2026 10:23:45] "GET /opportunities/3/apply/ HTTP/1.1" 200 2866
+[01/Dec/2026 10:23:46] "POST /opportunities/3/apply/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:47] "GET /my/applications/ HTTP/1.1" 200 2698
+[01/Dec/2026 10:23:48] "GET /login/ HTTP/1.1" 200 1478
+[01/Dec/2026 10:23:48] "GET /static/css/app.css HTTP/1.1" 200 6222
+[01/Dec/2026 10:23:51] "POST /login/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:51] "GET / HTTP/1.1" 302 0
+[01/Dec/2026 10:23:51] "GET /org/opportunities/ HTTP/1.1" 200 2381
+[01/Dec/2026 10:23:52] "GET /org/opportunities/3/applicants/ HTTP/1.1" 200 4334
+[01/Dec/2026 10:23:53] "POST /org/applications/5/recommend/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:53] "GET /org/opportunities/3/applicants/ HTTP/1.1" 200 4615
+[01/Dec/2026 10:23:55] "GET /login/ HTTP/1.1" 200 1478
+[01/Dec/2026 10:23:55] "GET /static/css/app.css HTTP/1.1" 200 6222
+[01/Dec/2026 10:23:57] "POST /login/ HTTP/1.1" 302 0
+[01/Dec/2026 10:23:58] "GET / HTTP/1.1" 302 0
+[01/Dec/2026 10:23:58] "GET /coordinator/ HTTP/1.1" 200 3043
+[01/Dec/2026 10:23:59] "GET /coordinator/applications/?opportunity=3 HTTP/1.1" 200 3515
+[01/Dec/2026 10:23:59] "GET /coordinator/applications/5/decide/ HTTP/1.1" 200 4399
+[01/Dec/2026 10:24:00] "POST /coordinator/applications/5/decide/ HTTP/1.1" 302 0
+[01/Dec/2026 10:24:01] "GET /coordinator/applications/5/decide/ HTTP/1.1" 200 4823
+[01/Dec/2026 10:24:03] "POST /coordinator/applications/5/decide/ HTTP/1.1" 302 0
+[01/Dec/2026 10:24:03] "GET /coordinator/applications/5/decide/ HTTP/1.1" 200 3411
+[01/Dec/2026 10:24:04] "GET /my/placement/ HTTP/1.1" 200 1895
+[01/Dec/2026 10:24:07] "GET /my/placement/checkin/ HTTP/1.1" 200 3021
+[01/Dec/2026 10:24:08] "POST /my/placement/checkin/ HTTP/1.1" 302 0
+[01/Dec/2026 10:24:08] "GET /my/placement/ HTTP/1.1" 200 2448
+[01/Dec/2026 10:24:10] "GET /mentor/checkins/ HTTP/1.1" 200 2321
+[01/Dec/2026 10:24:11] "POST /mentor/checkins/2/feedback/ HTTP/1.1" 302 0
+[01/Dec/2026 10:24:11] "GET /mentor/checkins/ HTTP/1.1" 200 2040
+[01/Dec/2026 10:24:12] "GET /my/placement/ HTTP/1.1" 200 2521
+[01/Dec/2026 10:24:12] "GET /coordinator/ HTTP/1.1" 200 2874
+[01/Dec/2026 10:24:13] "GET /coordinator/placements/ HTTP/1.1" 200 3197
+[01/Dec/2026 10:24:14] "GET /coordinator/placements/2/ HTTP/1.1" 200 3267

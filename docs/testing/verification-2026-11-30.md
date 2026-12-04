@@ -1,6 +1,6 @@
 # Verification evidence, 30 November 2026 (Member 4: DT-6, DT-9, DT-10, DT-16)
 
-Run by Tharun on branch `tharun`. All data is synthetic. Raw outputs are summarized here; the commands below reproduce them.
+Run by Tharun on branch `tharun`, merged into `main` by PR #4 (810a54d). The post-merge check of `main` is in the last section. All data is synthetic. Raw outputs are summarized here; the commands below reproduce them.
 
 ## Environment ("demo hardware")
 - Laptop: Intel Core i5-1334U (10 cores / 12 threads), 15.7 GB RAM, Windows 11 Home, running on battery.
@@ -9,7 +9,7 @@ Run by Tharun on branch `tharun`. All data is synthetic. Raw outputs are summari
 
 ## Automated tests
 `python manage.py makemigrations --check --dry-run`, `python manage.py check` and `python manage.py test`:
-**182 tests, OK** (final run 129.0 s, after the KD-08 fix; an earlier run was 231.9 s). No missing migrations; system check clean.
+**182 tests, OK** (final run 129.0 s, after the KD-08 fix, now KF-05 in `known-defects.md`; an earlier run was 231.9 s). No missing migrations; system check clean.
 
 ## DT-6 dataset (NFR4 named dataset)
 `python manage.py seed_bulk` creates exactly **100 students, 20 published opportunities and 300 applications**. It also creates 10 placements and puts the rest into a Submitted / Under Review / Shortlisted / Declined mix. All of it is built through the real services under `@bulk.interntrack.example`.
@@ -56,3 +56,41 @@ Recovery time (backup + restore) was about 6 s at this data size. The drill data
   - The coordinator check-in view (AC8.3).
   - The queue decision count matching its linked list (222 = 222).
   - Role and organization denials.
+
+## Post-merge verification of `main` (56ff15a)
+After PR #4 and PR #5 were merged, a fresh clone of `main` followed the README Quick start, run in an isolated Docker project. It ran on 30 Nov 2026, 23:39–23:45 IST.
+
+**Evidence files** (in `docs/testing/evidence/`):
+- `fresh-clone-main-56ff15a-log.txt`: the script, and its console output copied exactly. Also includes the health and smoke results, the CI run IDs, and the earlier 3 min 49 s run on branch `tharun` for comparison.
+- `fresh-clone-main-56ff15a-live-smoke.txt`: the `tools/live_smoke.py` output, as written by that run.
+- `fresh-clone-main-56ff15a-server-log.txt`: the server request log during the smoke run.
+
+| Step | Result |
+|---|---|
+| git clone, `.env`, `docker compose up -d --wait` | 2.4 s, 0.2 s, 8.6 s |
+| `python -m venv`, `pip install -r requirements.txt` (no pip cache) | 40.4 s, 66.1 s |
+| `manage.py migrate` | 9.2 s, all migrations applied. **Clone to migrated database: 128.2 s = 2 min 8 s** |
+| `makemigrations --check --dry-run` | "No changes detected" |
+| `manage.py check` | "System check identified no issues (0 silenced)." |
+| `manage.py seed_demo` | Completed (17.2 s) |
+| `manage.py test` | **183 tests, OK** (111.0 s). The extra test, compared with the 182 above, proves the IST conversion on the placement detail page |
+| `/health/` | `{"status": "ok", "database": "ok"}` |
+| `tools/live_smoke.py` | **36/36 checks pass**, 0 HTTP 5xx responses or tracebacks in the server log |
+
+- **CI:** GitHub Actions passed on `main` for both merge commits: run 46481019839 for 810a54d, and run 46481148904 for 56ff15a.
+- **Setup conditions:** Python, Docker Desktop and the `postgres:17-alpine` image were already installed on this laptop, so their download time is not included. KD-14 in `known-defects.md` explains this.
+
+### Repeat test run, 1 December 2026
+`python manage.py test --noinput` on branch `tharun`, whose tree is identical to `main` 56ff15a: **Found 183 test(s); System check identified no issues; Ran 183 tests in 164.695s; OK.** The run took longer than on 30 Nov (run times vary on this laptop), but the result is the same.
+
+### Main-journey screenshots, 1 December 2026
+There are 18 screenshots of the running application in `docs/testing/screenshots/`. `screenshots/README.md` lists each file, the role, the page and how they were captured. The capture used a separate database seeded with `seed_demo`, and its server log shows 0 server errors.
+
+The journey covers these steps:
+1. The student's opportunity list.
+2. The application.
+3. The coordinator's review and selection.
+4. A placement created with 3 learning goals.
+5. The weekly check-in.
+6. Mentor feedback.
+7. The coordinator's queue, the placements list and the C6 placement detail.

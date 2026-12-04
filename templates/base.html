@@ -53,6 +53,7 @@
 {% endif %}
 {% block scene %}{% if user.is_authenticated %}<div class="scene scene--ambient" data-island="ambient" aria-hidden="true"></div>{% endif %}{% endblock %}
 <main id="main" tabindex="-1">
+  <p class="meta">Times are shown in IST (UTC+05:30).</p>
   {% if messages %}
   <ul class="messages" role="status">
     {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}

@@ -1,0 +1,129 @@
+InternTrack: fresh-clone verification of main at 56ff15a
+=========================================================
+Run by: Tharun (Member 4), 30 Nov 2026, 23:39-23:45 IST, on the laptop described in
+docs/testing/verification-2026-11-30.md ("Environment").
+
+Where this text comes from
+--------------------------
+The script below printed its results to the console; it did not write a log file. The
+"Console output" sections are copied character for character from that console output, which
+was saved in the Claude Code session transcript. Nothing was re-typed or re-run for this file.
+The two files next to this one are byte-for-byte copies of files the run wrote:
+  fresh-clone-main-56ff15a-live-smoke.txt   output of tools/live_smoke.py
+  fresh-clone-main-56ff15a-server-log.txt       runserver request log during the smoke run
+
+Script as run (PowerShell). Two values are replaced: the local scratch path on line 3 (<scratch>)
+and the password of the throwaway test database, which was deleted after the run.
+Compared with the README Quick start, it uses a separate Docker Compose project and port 5433
+so the developer database is not touched, generates a random DJANGO_SECRET_KEY, and installs
+packages with --no-cache-dir so no local pip cache is reused. The postgres:17-alpine Docker image
+and Python 3.11 were already installed on this laptop, so their download time is not included.
+---------------------------------------------------------------------------------------------
+# Post-merge verification of main: fresh clone + README quick start. Isolated compose project and port 5433.
+$ErrorActionPreference = "Stop"
+$root = "<scratch>\cleanmain"
+if (Test-Path $root) { Remove-Item -Recurse -Force $root }
+New-Item -ItemType Directory $root | Out-Null
+Set-Location $root
+$env:COMPOSE_PROJECT_NAME = "interntrack_cleancheck"
+$total = [Diagnostics.Stopwatch]::StartNew()
+function Step($name, [scriptblock]$block) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    & $block
+    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$name failed with exit code $LASTEXITCODE" }
+    "{0,-38} {1,7:N1} s" -f $name, $sw.Elapsed.TotalSeconds
+}
+Step "git clone (main)" { git clone -q -b main https://github.com/gundatharuntej2006-hue/InternTrack.git InternTrack-cleancheck }
+Set-Location "$root\InternTrack-cleancheck"
+"main HEAD: " + (git log --oneline -1)
+Step "create .env from .env.example" {
+    $secret = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+    (Get-Content .env.example) `
+        -replace '^DJANGO_SECRET_KEY=.*', "DJANGO_SECRET_KEY=$secret" `
+        -replace '^POSTGRES_PASSWORD=.*', 'POSTGRES_PASSWORD=<throwaway, redacted>' `
+        -replace '^POSTGRES_PORT=.*', 'POSTGRES_PORT=5433' | Set-Content .env
+    Add-Content .env "COMPOSE_PROJECT_NAME=interntrack_cleancheck"
+}
+"compose project: " + ((docker compose config --format json | ConvertFrom-Json).name)
+Step "docker compose up -d --wait" { docker compose up -d --wait 2>&1 | Out-Null }
+Step "python -m venv .venv" { python -m venv .venv }
+Step "pip install -r requirements.txt" { .\.venv\Scripts\python.exe -m pip install -q --no-cache-dir --disable-pip-version-check -r requirements.txt }
+Step "manage.py migrate" { .\.venv\Scripts\python.exe manage.py migrate -v 0 }
+"SETUP TOTAL (clone -> migrated)        {0,7:N1} s" -f $total.Elapsed.TotalSeconds
+Step "makemigrations --check" { .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run }
+Step "manage.py check" { .\.venv\Scripts\python.exe manage.py check }
+Step "manage.py seed_demo" { .\.venv\Scripts\python.exe manage.py seed_demo | Out-Null }
+Step "manage.py test" { .\.venv\Scripts\python.exe manage.py test --noinput 2>&1 | Select-String -Pattern "^Ran |^OK|^FAILED" | ForEach-Object { "    " + $_.Line } }
+---------------------------------------------------------------------------------------------
+
+Console output, 30 Nov 2026 23:39:37-23:44:15 IST
+---------------------------------------------------------------------------------------------
+git clone (main)                           2.4 s
+main HEAD: 56ff15a Merge PR #5: UA-2/UA-3 v0.3 and accessibility report v3
+create .env from .env.example              0.2 s
+compose project: interntrack_cleancheck
+docker compose up -d --wait                8.6 s
+python -m venv .venv                      40.4 s
+pip install -r requirements.txt           66.1 s
+manage.py migrate                          9.2 s
+SETUP TOTAL (clone -> migrated)          128.2 s
+No changes detected
+makemigrations --check                     4.8 s
+System check identified no issues (0 silenced).
+manage.py check                            4.6 s
+manage.py seed_demo                       17.2 s
+    Ran 183 tests in 111.014s
+    OK
+manage.py test                           120.1 s
+---------------------------------------------------------------------------------------------
+SETUP TOTAL 128.2 s = 2 min 8 s from "git clone" to a migrated database.
+
+Live check against the clone (runserver on 127.0.0.1:8766, seed_demo data)
+Console output, 30 Nov 2026 23:44:30-23:44:45 IST
+---------------------------------------------------------------------------------------------
+health: {"status": "ok", "database": "ok"}
+PASS lines: 36
+ALL SMOKE CHECKS PASSED
+5xx/tracebacks: 0
+---------------------------------------------------------------------------------------------
+"PASS lines" counts the PASS lines in fresh-clone-main-56ff15a-live-smoke.txt; "5xx/tracebacks"
+counts HTTP 5xx responses and Python tracebacks in fresh-clone-main-56ff15a-server-log.txt. The 404
+lines in that log are the smoke test's own permission checks (expected denials).
+
+Clean-up and CI, console output, 30 Nov 2026 23:45 IST
+---------------------------------------------------------------------------------------------
+target: interntrack_cleancheck
+ Container interntrack_cleancheck-db-1 Removed 
+ Volume interntrack_cleancheck_postgres_data Removed 
+ Network interntrack_cleancheck_default Removed 
+volumes now:
+interntrack_postgres_data
+interntrack-db-1 Up 14 hours (healthy)
+--- CI on main:
+46481148904 push completed/success 56ff15a
+46481019839 push completed/success 810a54d
+46177552905 push completed/success 4ccc970
+---------------------------------------------------------------------------------------------
+Only the temporary interntrack_cleancheck project was removed; "volumes now" shows the
+developer database (interntrack-db-1, volume interntrack_postgres_data) was left in place.
+
+Earlier run for comparison (branch tharun, before the merge), finished 30 Nov 2026 22:41 IST
+Console output. The local scratch path in the pip notice is replaced with <scratch>.
+---------------------------------------------------------------------------------------------
+git clone (branch tharun)                  4.0 s
+create .env from .env.example              0.5 s
+compose project: interntrack_cleancheck
+docker compose up -d --wait               12.1 s
+python -m venv .venv                      73.0 s
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: <scratch>\clean\InternTrack-cleancheck\.venv\Scripts\python.exe -m pip install --upgrade pip
+pip install -r requirements.txt          119.5 s
+manage.py migrate                         15.0 s
+SETUP TOTAL (clone -> migrated)          229.3 s
+manage.py seed_demo                       25.6 s
+    Ran 182 tests in 137.289s
+    OK
+manage.py test                           150.1 s
+---------------------------------------------------------------------------------------------
+SETUP TOTAL 229.3 s = 3 min 49 s. That run did not include the makemigrations/check steps.

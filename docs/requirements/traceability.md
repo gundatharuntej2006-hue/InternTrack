@@ -1,5 +1,30 @@
 # RA-10 traceability update
 
+## Integrated mapping — 1 December 2026 (supersedes historical pending modules)
+
+Main 56ff15a independently passed 183 PostgreSQL tests and 36 live HTTP checks.
+See integrated-acceptance-2026-12-01.md for environment, milestone results and
+limits. Rows below map actual executable evidence, not only planned AT identifiers.
+
+| FR | Actual test files/classes and implementation | Current disposition |
+| --- | --- | --- |
+| FR1 | apps/accounts/test_auth.py LoginTests, AccessControlTests, ScopingHelperTests; accounts views and core permissions | Login, role/page and object-scoping evidence passes; accounts admin-created |
+| FR2/FR3 | apps/opportunities/tests.py; test_views.py OrganizationDraftTests, CoordinatorReviewTests, StudentBrowseTests; core/test_opportunities.py and test_opportunity_forms.py | Real-model/service/HTTP publication and deadline evidence passes |
+| FR4 | apps/applications/tests.py ApplyServiceTests, ConcurrentApplyTests, StudentApplicationPageTests | Duplicate, concurrent and late apply evidence passes |
+| FR5 | apps/applications/tests.py RecommendServiceTests, OrganizationApplicantPageTests | Scoped advisory recommendations pass |
+| FR6/FR7 | apps/applications/test_decide.py TransitionTests, SelectionTests, ConcurrentSelectionTests, DecisionPageTests; placements/tests.py DB constraints | Confirmation, public/private trail, recommendation gate, atomic selection/goals and concurrency pass |
+| FR8 | apps/placements/test_flow.py CheckInServiceTests, FeedbackAndCompletionTests, ConcurrentCheckInTests, PlacementPageTests, CoordinatorCheckinViewTests | Weekly uniqueness, assigned feedback and completion pass under recorded prototype policies |
+| FR9 | apps/placements/test_flow.py OverdueRuleTests; dashboard/tests.py QueueCounterLinkTests; dashboard/queue.py | IST boundary and count-to-destination checks pass; nominal-start caveat KD-07 retained |
+| FR10 | apps/accounts/test_auth.py NoticeTests; apps/core/test_journey.py DemoJourneyTests; dashboard services | Recipient-safe notices and read state pass |
+| FR11 | dashboard export endpoint returns 501 | Could scope unimplemented; no pass claimed |
+
+M2/M3/M4 are also exercised through actual pages in DemoJourneyTests and through
+the separately executed live_smoke.py journey. Cross-cutting permissions, CSRF,
+private-text and concurrency tests are in the passing suite. Performance and
+restore evidence in docs/testing/verification-2026-11-30.md remains owner-reported;
+manual NVDA and real-user evaluation remain open. Mapping FR11 as unimplemented
+preserves traceability; it does not claim the feature exists.
+
 Version 0.2, 20 November 2026. Screen evidence now comes from KAN-44, template archive 10007 on KAN-47 and URL contracts on KAN-46. US/AC definitions remain in KAN-17. These screen IDs follow Atul's actual naming. Test IDs are specifications until integrated executable test links are provided.
 
 | Requirement | Story / AC | Actual design and template evidence | Test specification | Evidence status |

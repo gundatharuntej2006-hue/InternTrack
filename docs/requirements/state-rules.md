@@ -1,5 +1,28 @@
 # RA-6 - Proposed shared state contract
 
+## Prototype decisions — 1 December 2026
+
+Requirements-owner clarification of KD-05/06/07 against integrated main 56ff15a.
+These decisions apply to the synthetic demo. Department validation and whole-team
+baseline approval remain pending. Public status labels do not change.
+
+- KD-05: accept the minimum of one goal-linked check-in before coordinator
+  completion. The coordinator treats the latest note as final; no separate final
+  flag or mentor acknowledgment is required for this prototype.
+- KD-06: accept check-ins while Active, including outside nominal start/end dates.
+  The server derives the current IST week; users cannot backdate. Completed
+  placements reject new notes. Date-window enforcement awaits department policy;
+  these records do not establish attendance within the planned date range.
+- KD-07: retain overdue counting from the Monday of the nominal placement start
+  through its end, with each missing week due 14 days after its Monday. Late
+  selection may therefore produce immediate overdue flags. Disclose this known
+  limitation; it is not proof of student fault. A future change to count from the
+  later of selection and planned start needs a change request and boundary tests.
+- Retain one feedback per check-in in the MVP. Only the assigned mentor responds.
+
+These explicit prototype interpretations supersede the corresponding unresolved
+demo rules below. They do not constitute sponsor approval or real-user evidence.
+
 Version 0.2, 20 November 2026. Member 1 requirements clarification after review of KAN-44/45/46 and the KAN-47 template archive. Whole-team agreement remains pending. Labels below must match UI, model enums, DFDs and tests. Stored constants can use underscores but display labels must remain exact. All actions require authentication and server-side object permission; unlisted transitions are rejected without mutation.
 
 ## Opportunity
