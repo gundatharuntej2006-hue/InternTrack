@@ -67,11 +67,11 @@ def diagram(nodes, edges, caption):
         if len(row)==2:
             row.extend(['',''])
         flow_rows.append(row)
-    table(flow_rows,[28,212,28,212])
+    table(flow_rows,[40,200,40,200])
 
 para('Online Internship and Training Management System','Title')
 para('Software Engineering CCA team report','Heading2')
-para('Review draft assembled 2 December 2026. The historical submission target was 27 November 2026. Actual submission outcome and revised instructor instructions remain unconfirmed.')
+para('Review draft assembled 4 December 2026. The historical submission target was 27 November 2026. Actual submission outcome and revised instructor instructions remain unconfirmed.')
 table([['Member','Responsibility'],['Kunal','Requirements and analysis'],['Atul Dhull','UI/UX and system design'],['Tharun','Development and testing'],['Ritika Girish Kulkarni','Planning, coordination, DFDs, data dictionary and report compilation']],[150,330])
 para('Document status','Heading2')
 para('Prepared from reviewed Jira handovers and repository evidence. Team baseline decisions, the selected process-model source, final personal sign-off and submission receipt require confirmation. This version is intended for final team review.')
@@ -122,11 +122,25 @@ para('Course source: CCA Team Project Guidelines for UG Students, supplied by th
 captions=[('01-student-opportunity-list.png','Figure 4. Published opportunities with IST deadlines.'),('04b-coordinator-placement-created.png','Figure 5. Coordinator selection creates the placement and three goals. This coordinator-only screen contains an internal note.'),('05c-student-checkin-submitted.png','Figure 6. Student check-in receipt. The pre-start note follows the disclosed prototype date interpretation.'),('06c-student-sees-mentor-feedback.png','Figure 7. Student reads assigned-mentor feedback.'),('07c-coordinator-placement-detail-c6.png','Figure 8. Coordinator’s read-only progress and feedback detail. Completion is supported separately by the live test record.')]
 page()
 heading('Appendix B Architecture and deployment')
-diagram({'u':(75,350,'Browser and|role pages'),'v':(240,350,'Django views|and forms'),'p':(405,350,'Permission and|service layer'),'t':(240,210,'Accessible|templates'),'db':(405,210,'PostgreSQL'),'local':(75,70,'Local Docker|demo fallback'),'host':(405,70,'Approved server|deployment')},[('u','v','Session / CSRF requests'),('v','p','Validated actor/input'),('p','db','Atomic ORM writes'),('v','t','Permitted context'),('t','u','HTML response'),('local','db','Local database'),('host','db','Hosted database')],'Figure 9. Rendered architecture/deployment summary from UA-3. Proposed server deployment uses HTTPS reverse proxy, Gunicorn, DEBUG off and backup/restore. This figure describes the design; production deployment is not established by the local demo evidence.')
+def design_figure(name, caption, maxheight=565):
+    figure=Image(str(assets/name))
+    scale=min(480/figure.imageWidth,maxheight/figure.imageHeight)
+    figure.drawWidth=figure.imageWidth*scale
+    figure.drawHeight=figure.imageHeight*scale
+    story.append(figure)
+    para(caption)
+    para('Source: Atul, UA-3 v0.3 figure export, PR #10. Design evidence; deployment execution is separately scoped.')
+design_figure('UA3_fig1_architecture.png','Figure 9. InternTrack architecture including middleware, permissions, services and PostgreSQL.')
+page()
+heading('Appendix B Deployment')
+design_figure('UA3_fig2_deployment.png','Figure 10. Developer laptop, approved demo server or local fallback, and GitHub CI.')
 page()
 heading('Appendix C Selection scenario sequence')
+design_figure('UA3_fig5_seq_decision_placement.png','Figure 11. Recommendation, decision and placement (FR6, FR7), UA-3 section 8.3.')
+page()
+heading('Appendix C Sequence explanation')
 para('Rendered from the reviewed UA-3 contract and state rules. Steps below describe the normal flow and required error behaviour; the evidence register identifies the executed tests.')
-table([['Step','Sender to receiver','Message or response'],['1','Organization representative to application service','Record advisory Select recommendation and rationale.'],['2','Coordinator to decision view','Open application and review recommendation, mentor and history.'],['3','Coordinator to decision service','Submit Selected with public reason, next step and 2–3 goals.'],['4','Decision service to PostgreSQL','Lock/check application and active placement, validate recommendation and mentor.'],['5','Decision service to PostgreSQL','Atomically save Selected, StatusEvent, placement and goals.'],['6','Service to notice recipients','After commit, send permitted status/placement notices.'],['7','Student to placement view','Read own placement, goals and public status trail.']],[32,175,273])
+table([['Step','Sender to receiver','Message or response'],['1','Organization representative to application service','Record advisory Select recommendation and rationale; notify coordinators with RECOMMENDATION_ADDED.'],['2','Coordinator to decision view','Open application and review recommendation, mentor and history.'],['3','Coordinator to decision service','Submit Selected with public reason, next step and 2–3 goals.'],['4','Decision service to PostgreSQL','Lock/check application and active placement, validate recommendation and mentor.'],['5','Decision service to PostgreSQL','Atomically save Selected, StatusEvent, placement and goals.'],['6','Service to notice recipients','Inside the same transaction before COMMIT, write STATUS_CHANGED and PLACEMENT_CREATED for the student, and PLACEMENT_CREATED for the mentor.'],['7','Student to placement view','Read own placement, goals and public status trail.']],[42,165,273])
 para('Alternative/error flow: invalid actor, stale state, missing advice/mentor/goals or existing active placement rejects the request without partial status/event/placement writes. The representative cannot make the final decision. The final Selected state is terminal in the reviewed prototype.')
 para('Check-in sequence: student submits goal/accomplishment/blocker/next step; server derives the IST week and validates own Active placement and uniqueness; assigned mentor responds; student and coordinator read permitted feedback. Completed placements reject new notes. Prototype date-boundary interpretations remain disclosed.')
 for name,caption in captions:
@@ -147,10 +161,35 @@ for name,caption in captions:
     para('Source: Tharun’s PR #6 screenshot capture, 1 December 2026, synthetic seed_demo records. All 18 supplied captures were visually reviewed; five are selected here.')
 def footer(canvas,doc):
     canvas.setFont('Helvetica',8)
-    canvas.drawString(42,25,'InternTrack | Team review draft | 2 December 2026')
+    canvas.drawString(42,25,'InternTrack | Team review draft | 4 December 2026')
     canvas.drawRightString(553,25,str(doc.page))
 doc=SimpleDocTemplate(str(out/'InternTrack_CCA_Review.pdf'),pagesize=(595,842),rightMargin=55,leftMargin=55,topMargin=42,bottomMargin=45)
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
+from io import BytesIO
+from reportlab.pdfgen import canvas as pdfcanvas
+from pypdf import PdfReader, PdfWriter
+buffer=BytesIO()
+foldout=pdfcanvas.Canvas(buffer,pagesize=(842,595))
+foldout.setFont('Helvetica-Bold',15)
+foldout.drawString(35,560,'Appendix C Selection scenario sequence')
+from PIL import Image as PILImage
+figure_path=assets/'UA3_fig5_seq_decision_placement.png'
+with PILImage.open(figure_path) as picture:
+    width,height=picture.size
+scale=min(772/width,440/height)
+foldout.drawImage(str(figure_path),35,100,width=width*scale,height=height*scale)
+foldout.setFont('Helvetica',9)
+foldout.drawString(35,75,'Figure 11. Recommendation, decision and placement (FR6, FR7). Source: Atul, UA-3 section 8.3, PR #10.')
+foldout.drawString(35,25,'InternTrack | Team review draft | 4 December 2026')
+foldout.drawRightString(805,25,'11')
+foldout.save()
+reader=PdfReader(str(out/'InternTrack_CCA_Review.pdf'))
+replacement=PdfReader(buffer)
+writer=PdfWriter()
+for index,p in enumerate(reader.pages):
+    writer.add_page(replacement.pages[0] if index==10 else p)
+with (out/'InternTrack_CCA_Review.pdf').open('wb') as target:
+    writer.write(target)
 pdf=pdfium.PdfDocument(str(out/'InternTrack_CCA_Review.pdf'))
 thumbs=[]
 for i,p in enumerate(pdf):
