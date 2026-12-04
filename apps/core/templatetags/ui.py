@@ -46,9 +46,12 @@ def placement_weeks(placement, checkins, this_week=None):
         return []
     by_week = {c.week_start: c for c in checkins}
     start = placement.start_date - timedelta(days=placement.start_date.weekday())
+    end = placement.end_date
+    if by_week:  # a check-in can fall outside the planned dates; widen the strip so every check-in shows
+        start, end = min(start, min(by_week)), max(end, max(by_week))
     today_week = this_week or (timezone.localdate() - timedelta(days=timezone.localdate().weekday()))
     weeks, monday, n = [], start, 1
-    while monday <= placement.end_date:
+    while monday <= end:
         c = by_week.get(monday)
         if c is not None:
             state = "replied" if getattr(c, "feedback", None) else "waiting"

@@ -20,8 +20,8 @@
   <div class="weeks__head">
     <div class="ring" style="--p:{{ sent|pct_of:total }}" aria-hidden="true"><span>{{ sent }}<small>/{{ total }}</small></span></div>
     <div>
-      <h2 id="weeks-title">{% for w in weeks %}{% if w.is_now %}Week {{ w.number }} of {{ weeks|length }}{% endif %}{% empty %}Your weeks{% endfor %}{% if not placement.state == "ACTIVE" %}Placement weeks{% endif %}</h2>
-      <p class="meta">{{ checkins|length }} check-in{{ checkins|length|pluralize }} sent out of {{ weeks|length }} week{{ weeks|length|pluralize }}.</p>
+      <h2 id="weeks-title">Weekly progress</h2>
+      <p class="meta">{% for w in weeks %}{% if w.is_now %}This is week {{ w.number }} of {{ total }}. {% endif %}{% endfor %}{{ sent }} check-in{{ sent|pluralize }} sent out of {{ total }} week{{ total|pluralize }}.</p>
     </div>
   </div>
   <ol class="weeks__strip">

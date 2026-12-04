@@ -152,6 +152,7 @@ bad_apply.is_valid()
 bad_apply.add_error(None, "You have already applied to this opportunity.")
 
 PAGES = [
+    ("landing", "core/landing.html", NS(is_authenticated=False), "Landing page (signed out)", {}),
     ("login", "accounts/login.html", NS(is_authenticated=False), "L1 Login", {"form": LoginForm(), "next": ""}),
     ("s1_list", "opportunities/list.html", student, "S1 Opportunity list",
      {"nav": "opportunities", "filter_form": F.OpportunityFilterForm(), "query_string": "",
@@ -212,11 +213,30 @@ PAGES = [
 ]
 
 
+ROUTES = {  # template -> (URL namespace, URL name) of the real view that renders it
+    "accounts/login.html": ("accounts", "login"),
+    "opportunities/list.html": ("opportunities", "list"), "opportunities/detail.html": ("opportunities", "detail"),
+    "opportunities/review_list.html": ("opportunities", "review_list"),
+    "opportunities/org_list.html": ("opportunities", "org_list"), "opportunities/form.html": ("opportunities", "edit"),
+    "applications/apply.html": ("applications", "apply"), "applications/my_list.html": ("applications", "my_list"),
+    "applications/review_list.html": ("applications", "review_list"),
+    "applications/decide.html": ("applications", "decide"), "applications/applicants.html": ("applications", "applicants"),
+    "placements/my_placement.html": ("placements", "my_placement"), "placements/checkin_form.html": ("placements", "checkin"),
+    "placements/list.html": ("placements", "list"), "placements/detail.html": ("placements", "detail"),
+    "placements/mentor_checkins.html": ("placements", "mentor_checkins"),
+    "dashboard/queue.html": ("dashboard", "queue"), "dashboard/notices.html": ("dashboard", "notices"),
+}
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     links, problems = [], []
     for slug, tpl, user, title, ctx in PAGES:
-        ctx = {"user": user, "notice_count": 1 if getattr(user, "is_authenticated", False) else 0, **ctx}
+        # base.html reads request.resolver_match to pick the page's background (data-page="namespace-url_name")
+        namespace, url_name = ROUTES.get(tpl, ("core", "home"))
+        request = NS(resolver_match=NS(namespace=namespace, url_name=url_name))
+        ctx = {"user": user, "request": request,
+               "notice_count": 1 if getattr(user, "is_authenticated", False) else 0, **ctx}
         html = render_to_string(tpl, ctx)
         # preview pages live in preview/, so point the stylesheet one folder up
         html = html.replace('href="static/', 'href="../../static/').replace('href="/static/', 'href="../../static/')
