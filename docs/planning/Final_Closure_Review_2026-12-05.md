@@ -1,14 +1,14 @@
 # Final closure review 5 December 2026
 
 ## Completed evidence checks
-- Tharun approved PR #9 at 47bc435. Ritika separately re-reviewed and approved latest head 1e97f3a (review 6204402307); CI run 47541097888 passed. These approve the documentation wording, not the whole-team baseline.
+- Tharun approved PR #9 at 47bc435. Ritika separately re-reviewed and approved latest head 1e97f3a (review 6204402307); CI run 47541097888 passed. PR #9 merged at e6284dd60cf658ef86e0ea88254edb7795341422. These approve the documentation wording; sponsor and final whole-team baseline records remain separate.
 - PR #10 figures reviewed and approved; figures used in report pages 9–12.
 - Report PDF at fd34ed8 downloaded and verified byte for byte, all 17 pages rendered. Atul confirmed pages 9–12 and the corrected dash.
-- PR #11 corrections reviewed and approved at 098997a; merge is deferred until after submission per the team plan.
+- PR #11 corrections reviewed and approved at 098997a. Post-submission timing was stated by Atul in the message forwarded by Ritika; a separate formal timing decision remains to be confirmed.
 - PR #12 is open as a draft and awaits team review.
 
 ## Proposed process model for team decision
-Status: Proposal, awaiting explicit team/user selection.
+Status: Atul and Tharun have explicitly accepted Incremental development with iterative reviews and the synthetic-prototype scope. Kunal endorsed the description subject to a recorded decision; remaining personal/team baseline entries remain open.
 
 Use an Incremental process model with iterative review within each increment. The proposed increments are foundation/authentication, opportunity/application workflows, placement/check-in/feedback, and verification/report consolidation. Each increment passes through requirements clarification, design, implementation, testing and review. Jira feedback and recorded revisions support repeated review, while transaction/permission checks remain release gates. This describes a proposed organization of the documented work; it does not establish a historical team decision.
 
