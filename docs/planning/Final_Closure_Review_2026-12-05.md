@@ -1,7 +1,7 @@
 # Final closure review 5 December 2026
 
 ## Completed evidence checks
-- PR #9 latest head 1e97f3a reviewed and approved; CI run 47541097888 passed. This approves the documentation wording.
+- Tharun approved PR #9 at 47bc435. Ritika separately re-reviewed and approved latest head 1e97f3a (review 6204402307); CI run 47541097888 passed. These approve the documentation wording, not the whole-team baseline.
 - PR #10 figures reviewed and approved; figures used in report pages 9–12.
 - Report PDF at fd34ed8 downloaded and verified byte for byte, all 17 pages rendered. Atul confirmed pages 9–12 and the corrected dash.
 - PR #11 corrections reviewed and approved at 098997a; merge is deferred until after submission per the team plan.
@@ -56,3 +56,13 @@ Final submission status: Unconfirmed.
 
 ## Limitations to retain
 Manual NVDA pending; zero real interview/usability participants; FR11 absent; department validation and whole-team baseline decision remain distinct; KD-15 stale-approval setting remains open. Latest defect/build status must be checked at final export.
+
+
+## PR 12 review correction record
+Tharun accepted Incremental development with iterative reviews and the synthetic-prototype scope, with FR11 deferred and limitations retained. The PDF section 2 now reflects an endorsed description without claiming historical formal adoption. Tharun’s role includes most backend implementation and its tests, integration and verification. His approximately 82% Python estimate is explicitly contributor-reported.
+
+Referenced build e6284dd60cf658ef86e0ea88254edb7795341422 was compared with 56ff15a: apps/ code is unchanged; templates/base.html gains the IST note. CI run 47542942585 passed. Recorded 183-test/36-check evidence retains its original run attribution.
+
+PR #9 review provenance: Tharun approved 47bc435 (review 6204158142); Ritika approved 1e97f3a after recheck (review 6204402307), with CI run 47541097888 passing.
+
+PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. The report assistant repeated it as the team plan. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.

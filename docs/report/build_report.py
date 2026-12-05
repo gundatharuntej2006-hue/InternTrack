@@ -82,10 +82,21 @@ para('Stakeholders are students, coordinators and organization representatives w
 table([['Requirement group','Purpose'],['FR1–FR3','Authenticated role/record access and vetted opportunity drafting/publication'],['FR4–FR7','Timely unique applications, advisory recommendations, confirmed public history, placement and 2–3 goals'],['FR8–FR10','Weekly notes, mentor feedback, pending queues and notices'],['FR11','Aggregate CSV export remains unimplemented, a Could priority']],[105,375])
 para('Nonfunctional targets include secure record access, synthetic demo data, accessibility, measured page performance, transaction integrity and reproducible setup. The reviewed SRS/state baseline and actual test mapping are maintained in KAN-19 and docs/requirements. Whole-team baseline sign-off is a distinct approval record.')
 heading('2 Selected process model')
-para('Pending team confirmation of the selected model, its phase diagram and justification. The evidence reviewed establishes planning and implementation iterations but does not establish an agreed named process model. Insert the approved source before submission.')
+para('Incremental development with iterative reviews is the endorsed description of the documented work pattern. Tharun explicitly accepted this model and the synthetic-prototype scope in his PR #12 handover; Kunal accepted it as a proposed/endorsed description subject to a recorded decision. This statement does not establish historical formal adoption or whole-team baseline approval.')
+para('The increments cover foundation/access, opportunities/applications, placements/progress, and verification/documentation. Within each increment, clarify requirements, design, implement, test and review feedback. This supports demonstration of a working journey while corrections are incorporated and permission/transaction checks remain release gates.')
+model=Drawing(480,65)
+for i,label in enumerate(['Foundation','Applications','Placements','Verification']):
+    x=5+i*120
+    model.add(Rect(x,25,105,30,rx=4,fillColor=colors.HexColor('#e8eef5'),strokeColor=colors.HexColor('#34526c')))
+    model.add(String(x+52,37,label,fontSize=8,textAnchor='middle'))
+    if i<3:
+        model.add(Line(x+105,40,x+118,40))
+        model.add(Polygon([x+118,40,x+113,43,x+113,37],fillColor=colors.black))
+model.add(String(240,8,'Each increment includes tests, review and corrections.',fontSize=8,textAnchor='middle'))
+story.append(model)
 page()
 heading('3 Project plan')
-table([['Work package','Owner','Dependency'],['Requirements and assumptions','Kunal','Review and baseline decisions'],['Design models and contracts','Atul','Requirements/state rules'],['WBS, DFDs and coordination','Ritika','Reviewed requirements/design'],['Integration and verification','Tharun and contributors','Schema, forms, services and views'],['Report and final checks','Ritika coordinates','Technical evidence and team review']],[170,130,180])
+table([['Work package','Owner','Dependency'],['Requirements and assumptions','Kunal','Review and baseline decisions'],['Design models and contracts','Atul','Requirements/state rules'],['WBS, DFDs and coordination','Ritika','Reviewed requirements/design'],['Backend implementation, tests and integration','Tharun and contributors','Schema, forms, services and views'],['Report and final checks','Ritika coordinates','Technical evidence and team review']],[170,130,180])
 para('KAN-8 holds the milestone tracker and risk register; KAN-9 holds handovers and open actions. The earlier 24–27 November targets are historical and must not be presented as evidence of on-time submission. Revised requirements were handed over on 20 November, repository setup on 23 November, and final build evidence was supplied after integration. PR #6 merged testing evidence and PR #7 merged acceptance/traceability updates.')
 table([['Risk','Response'],['Late or incomplete handovers','Record revised delivery and use available partial evidence'],['Design/requirements mismatch','Track findings, owner decisions and DFD balancing review'],['Misleading test or policy claims','Retain test scope and prototype-policy limitations'],['Inaccessible evidence or missing receipt','Verify final links and record the actual submission outcome']],[180,300])
 heading('4 Software design')
@@ -107,7 +118,8 @@ table([['Store','Domain tables'],['D1','User, Organization'],['D2','Opportunity,
 para('The 12 domain tables are distinct from the 21 total restored database tables, which include Django/framework tables. UA-2 supplies field types, enums and constraints. Important rules include unique student/opportunity applications, one active placement per student, 2–3 goals, one note per placement/week and one assigned-mentor reply per note.')
 table([['Flow','Contents'],['Application','Statement, year of study, optional skills; actor from session'],['Decision','Status, public reason/next step, optional private note, 2–3 selection goals'],['Weekly note','Own goal, accomplishment, blocker, next step; IST week is server-derived'],['Notices','Own recipient message, object link, timestamp and read state'],['CSV*','Proposed non-identifying coordinator counts']],[100,380])
 heading('5 Tools and contribution evidence')
-para('Jira records scope, assignments, handovers and review decisions. GitHub contains requirements, design, implementation, verification and version history. Ritika’s contributions include WBS, schedule/risk/action logs, DFD/data dictionary, report preparation and the PR #6 documentation/screenshot review. Kunal supplied requirements and integrated acceptance evidence; Atul supplied design, templates and accessibility evidence; Tharun supplied integration and verification.')
+para('Jira records scope, assignments, handovers and review decisions. GitHub contains requirements, design, implementation, verification and version history. Ritika’s contributions include WBS, schedule/risk/action logs, DFD/data dictionary, report preparation and PR #6 evidence review. Kunal supplied requirements, workflow-service contributions and integrated acceptance evidence; Atul supplied design, templates and accessibility evidence. Tharun implemented most of the backend and its tests as well as integration and verification. His estimate of approximately 82% of Python under apps/ is a contributor-reported size estimate, not an independently measured contribution score.')
+para('Final referenced build: e6284dd. Repository comparison with verified build 56ff15a shows unchanged apps/ code and one added visible IST note in templates/base.html, plus documentation/assets. The 183-test and 36-check results remain attributed to their recorded runs at 56ff15a; e6284dd is a separately identified successor build, not a claim of a new local run. The PR #11 redesign is excluded from that build.')
 page()
 heading('6 Verification and limitations')
 table([['Evidence','Recorded outcome'],['Main 56ff15a post-merge run','183 tests passed, clean system/migration checks'],['Live HTTP journey','36/36 checks, zero server errors'],['Clone to migrated database','128.2 seconds on Tharun’s laptop; prerequisites already installed'],['Backup/restore','Identical counts across all 21 tables'],['Performance','Overall p95 under 2 seconds in recorded runs; login and host-load tails disclosed'],['Runtime accessibility','Atul reports 23/23 page checks and 25/25 size/reflow/zoom checks; NVDA pending']],[160,320])
@@ -168,6 +180,8 @@ doc.build(story,onFirstPage=footer,onLaterPages=footer)
 from io import BytesIO
 from reportlab.pdfgen import canvas as pdfcanvas
 from pypdf import PdfReader, PdfWriter
+reader=PdfReader(str(out/'InternTrack_CCA_Review.pdf'))
+sequence_index=next(i for i,p in enumerate(reader.pages) if 'Appendix C Selection scenario sequence' in (p.extract_text() or ''))
 buffer=BytesIO()
 foldout=pdfcanvas.Canvas(buffer,pagesize=(842,595))
 foldout.setFont('Helvetica-Bold',15)
@@ -181,13 +195,12 @@ foldout.drawImage(str(figure_path),35,100,width=width*scale,height=height*scale)
 foldout.setFont('Helvetica',9)
 foldout.drawString(35,75,'Figure 11. Recommendation, decision and placement (FR6, FR7). Source: Atul, UA-3 section 8.3, PR #10.')
 foldout.drawString(35,25,'InternTrack | Team review draft | 4 December 2026')
-foldout.drawRightString(805,25,'11')
+foldout.drawRightString(805,25,str(sequence_index+1))
 foldout.save()
-reader=PdfReader(str(out/'InternTrack_CCA_Review.pdf'))
 replacement=PdfReader(buffer)
 writer=PdfWriter()
 for index,p in enumerate(reader.pages):
-    writer.add_page(replacement.pages[0] if index==10 else p)
+    writer.add_page(replacement.pages[0] if index==sequence_index else p)
 with (out/'InternTrack_CCA_Review.pdf').open('wb') as target:
     writer.write(target)
 pdf=pdfium.PdfDocument(str(out/'InternTrack_CCA_Review.pdf'))
@@ -205,4 +218,3 @@ for i,img in enumerate(thumbs):
     sheet.paste(img,(x,y));draw.text((x+5,y+338),str(i+1),fill='black')
 sheet.save(out/'review-contact-sheet.png')
 print(f'Created {len(pdf)} pages')
-

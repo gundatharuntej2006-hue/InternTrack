@@ -1,3 +1,5 @@
+> **SUPERSEDED HISTORICAL WORKING RECORD.** This file preserves dated drafts and review notes. Use docs/report/build_report.py and docs/report/output/InternTrack_CCA_Review.pdf for the current reproducible review report. Historical placeholders and test counts below are not current readiness statements.
+
 # Online Internship and Training Management System
 
 Software Engineering CCA team report
@@ -166,3 +168,13 @@ Kunal’s PR #4 retrospective COMMENT review covers daf2a3a, a87f942 and 423bb9a
 PR #8 is open and documents those dispositions. Its wording was inspected; source policy references require reconciliation because the inspected merged state-rules.md still contains pending sponsor/one-feedback wording. Treat prototype decisions as qualified Jira handovers until the canonical document is reconciled.
 
 Submission cutoff, channel and receipt have not been supplied or confirmed. The historical 27 November target is elapsed; submission status remains unconfirmed.
+
+
+## PR 12 review correction record
+Tharun accepted Incremental development with iterative reviews and the synthetic-prototype scope, with FR11 deferred and limitations retained. The PDF section 2 now reflects an endorsed description without claiming historical formal adoption. Tharun’s role includes most backend implementation and its tests, integration and verification. His approximately 82% Python estimate is explicitly contributor-reported.
+
+Referenced build e6284dd60cf658ef86e0ea88254edb7795341422 was compared with 56ff15a: apps/ code is unchanged; templates/base.html gains the IST note. CI run 47542942585 passed. Recorded 183-test/36-check evidence retains its original run attribution.
+
+PR #9 review provenance: Tharun approved 47bc435 (review 6204158142); Ritika approved 1e97f3a after recheck (review 6204402307), with CI run 47541097888 passing.
+
+PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. The report assistant repeated it as the team plan. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.
