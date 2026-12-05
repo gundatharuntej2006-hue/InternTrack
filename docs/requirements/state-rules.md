@@ -26,7 +26,7 @@ department- or sponsor-approved policy. Public status labels do not change.
 These explicit prototype interpretations supersede the corresponding unresolved
 demo rules below. They do not constitute sponsor approval or real-user evidence.
 
-Version 0.2, 20 November 2026. Member 1 requirements clarification after review of KAN-44/45/46 and the KAN-47 template archive. Whole-team agreement remains pending. Labels below must match UI, model enums, DFDs and tests. Stored constants can use underscores but display labels must remain exact. All actions require authentication and server-side object permission; unlisted transitions are rejected without mutation.
+Version 0.3 wording update, dated 3 December 2026; gate corrections consolidated 4 December 2026. Member 1 requirements clarification after review of KAN-44/45/46 and the KAN-47 template archive. Whole-team agreement remains pending. Labels below must match UI, model enums, DFDs and tests. Stored constants can use underscores but display labels must remain exact. All actions require authentication and server-side object permission; unlisted transitions are rejected without mutation.
 
 ## Opportunity
 
