@@ -5,7 +5,7 @@
 - PR #10 figures reviewed and approved; figures used in report pages 9–12.
 - Report PDF at fd34ed8 downloaded and verified byte for byte, all 17 pages rendered. Atul confirmed pages 9–12 and the corrected dash.
 - PR #11 corrections reviewed and approved at 098997a. Post-submission timing was stated by Atul in the message forwarded by Ritika; a separate formal timing decision remains to be confirmed.
-- PR #12 is open as a draft and awaits team review.
+- PR #12 received Kunal’s and Atul’s approvals. It is being marked ready for review after the requested minor wording cleanup. Rehearsal, sponsor/baseline and submission-record gates remain separate.
 
 ## Proposed process model for team decision
 Status: Atul and Tharun have explicitly accepted Incremental development with iterative reviews and the synthetic-prototype scope. Kunal endorsed the description subject to a recorded decision; remaining personal/team baseline entries remain open.
@@ -65,4 +65,4 @@ Referenced build e6284dd60cf658ef86e0ea88254edb7795341422 was compared with 56ff
 
 PR #9 review provenance: Tharun approved 47bc435 (review 6204158142); Ritika approved 1e97f3a after recheck (review 6204402307), with CI run 47541097888 passing.
 
-PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. The report assistant repeated it as the team plan. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.
+PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.
