@@ -57,4 +57,4 @@ Referenced build e6284dd60cf658ef86e0ea88254edb7795341422 was compared with 56ff
 
 PR #9 review provenance: Tharun approved 47bc435 (review 6204158142); Ritika approved 1e97f3a after recheck (review 6204402307), with CI run 47541097888 passing.
 
-PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. The report assistant repeated it as the team plan. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.
+PR #11 post-submission merge timing was stated by Atul in a team message forwarded by Ritika on 5 December. A separately minuted GitHub/Jira decision has not been verified. Request explicit team confirmation on PR #11; no report statement should imply a baseline approval or an actual submission from that message.
