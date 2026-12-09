@@ -237,6 +237,7 @@ body.has-shell main::before{content:"";position:absolute;z-index:-1;left:0;right
 .has-3d body.page-signin{background:#07110f;color:#eef6f3}
 .has-3d .page-signin .publicbar .logo,.has-3d .page-signin h1{color:#f4fbf8}
 .has-3d .page-signin .lead{color:#c9dbd5}
+.has-3d .page-signin .meta{color:#a9c2bb}
 .has-3d .page-signin form.stack{background:none;padding:0;margin:0}
 .has-3d .page-signin .field label{color:#eef6f3}
 .has-3d .page-signin .field input{background:rgba(255,255,255,.96)}
@@ -410,3 +411,21 @@ body.has-shell[data-page="placements-list"],body.has-shell[data-page="placements
 body.has-shell[data-page^="opportunities-org_list"],body.has-shell[data-page="opportunities-create"],body.has-shell[data-page="opportunities-edit"],body.has-shell[data-page="applications-applicants"]{--wash-a:#eae3fe;--wash-b:#f2eefe;--wash-c:#dff3ee}
 body.has-shell[data-page="placements-mentor_checkins"]{--wash-a:#ebe4fe;--wash-b:#dcf2ec;--wash-c:#f5effe}
 body.has-shell[data-page="dashboard-notices"]{--wash-a:#e1eafd;--wash-b:#e0f3ef;--wash-c:#efeafd}
+
+/* ---------- Form fields: one look for every text box, with colour ---------- */
+:root{--field-bg:#f2f8f6;--field-bg-hover:#e8f3f0;--field-edge:#7a8884}
+main{overflow-wrap:break-word}
+main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){
+  font:inherit;font-size:15px;min-height:var(--control-h);padding:8px 12px;color:var(--text);
+  border:1px solid var(--field-edge);border-radius:var(--radius-field);background:var(--field-bg);
+  transition:border-color var(--fast) var(--ease),background-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):hover{background:var(--field-bg-hover);border-color:var(--accent)}
+main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,110,102,.22);outline:none}
+main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+main ::placeholder{color:#5c6a66;opacity:1}
+main textarea{min-height:120px;resize:vertical;width:100%}
+main td :is(input,select){width:auto;min-width:180px;margin-right:6px}
+main .field.has-error :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:2px solid var(--negative);background:var(--negative-bg)}
+main fieldset{background:linear-gradient(180deg,var(--accent-soft),rgba(227,241,239,.4));box-shadow:inset 3px 0 0 var(--accent)}
+main fieldset :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){background:#fff}
+body.has-shell form.stack{box-shadow:inset 0 4px 0 var(--accent),inset 0 0 0 1px rgba(255,255,255,.8),0 10px 30px -18px rgba(31,32,29,.25)}
