@@ -4,11 +4,12 @@
 
 Internship and Training Management System for One University Department.
 
-> **Status:** DT-1 (project foundation) and DT-2 (CI). This sets up the
-> Django project, a PostgreSQL database in Docker, environment-based
-> configuration, a `/health/` endpoint, and GitHub Actions CI that runs the
-> tests on every push and pull request. Feature modules come in later
-> milestones.
+> **Status:** complete prototype. Organizations post openings, the
+> coordinator approves them, students apply, the coordinator decides and
+> creates a placement with learning goals, students send weekly check-ins and
+> mentors reply, with notices at each step (FR1 to FR10). CSV export (FR11) is
+> not built. Demo data is synthetic. GitHub Actions CI runs the tests on every
+> push and pull request.
 
 ---
 
@@ -49,6 +50,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_demo           # demo accounts; prints them and the shared password
 python manage.py runserver
 ```
 
@@ -63,6 +65,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_demo           # demo accounts; prints them and the shared password
 python manage.py runserver
 ```
 
@@ -72,19 +75,25 @@ Open <http://127.0.0.1:8000/health/>. You should see:
 {"status": "ok", "database": "ok"}
 ```
 
+Then sign in at <http://127.0.0.1:8000/login/> with any account `seed_demo` printed.
+
 ---
 
 ## 1. Project overview
 
 InternTrack helps one university department manage student internships and
-training. The current milestone (DT-1) provides only the technical
-foundation that every later feature is built on:
+training, from an opening being posted to the last weekly check-in:
 
-- A Django project with environment-based settings.
-- PostgreSQL running locally in Docker.
+- Three roles: student, coordinator, and organization representative (one
+  representative is named as each placement's mentor). Accounts are created
+  in Django admin or by the seed commands; there is no public sign-up.
+- Opening approval, applications, coordinator decisions with a public reason,
+  placements with 2 or 3 learning goals, weekly check-ins, mentor feedback,
+  an overdue list and in-app notices.
+- A Django project with environment-based settings and PostgreSQL in Docker.
 - A `/health/` endpoint that confirms Django is running **and** the
   database is reachable.
-- Automated tests.
+- Automated tests, and known defects in `docs/testing/known-defects.md`.
 
 ## 2. Technology stack
 
@@ -96,6 +105,7 @@ foundation that every later feature is built on:
 | DB driver        | psycopg 3 (binary)                 | 3.3.9            |
 | Configuration    | django-environ (reads `.env`)      | 0.14.0           |
 | Containers       | Docker + Docker Compose v2         | Compose v2+      |
+| 3D interface     | React Three Fiber, built with Vite (only to change it) | Node.js 20+ |
 
 Exact Python package versions are pinned in [`requirements.txt`](requirements.txt).
 
@@ -288,6 +298,30 @@ python tools/live_smoke.py http://127.0.0.1:8000        # full demo journey over
 
 Bulk accounts use `@bulk.interntrack.example` and the same demo password.
 Evidence and known limitations are in `docs/testing/`.
+
+### 3D interface and accessibility check
+
+The 3D backgrounds are small React Three Fiber "islands" in `frontend/`. Vite
+builds them into `static/dist/`, which is committed, so **running the app needs
+no Node.js**. Rebuild only after changing files in `frontend/` (Node.js 20+):
+
+```bash
+cd frontend
+npm install
+npm run build        # writes static/dist/; commit it with your change
+```
+
+Pages work without the 3D layer: it is skipped when WebGL is missing or the
+user prefers reduced motion.
+
+The accessibility check renders every template and tests it against the UA-6
+checklist (`docs/design/UA6_accessibility.html`):
+
+```bash
+pip install -r requirements-dev.txt     # once: adds beautifulsoup4
+python tools/ui_preview.py              # renders the pages into tools/ui_preview_out/
+python tools/a11y_check.py              # expect: 22 pages checked, 0 failing item(s)
+```
 
 ## 9. Health endpoint
 
