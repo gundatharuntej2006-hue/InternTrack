@@ -35,6 +35,22 @@ DEBUG = env("DJANGO_DEBUG")
 
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
+# Render sets RENDER_EXTERNAL_HOSTNAME (e.g. interntrack.onrender.com) on web
+# services; allow it automatically. Not set locally, so nothing changes there.
+RENDER_EXTERNAL_HOSTNAME = env.str("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+# HTTPS origins allowed to POST forms (comma-separated). On Render the site's
+# own https origin is added automatically.
+CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+# Behind a proxy that terminates HTTPS (Render), trust its forwarded scheme.
+if env.bool("DJANGO_BEHIND_HTTPS_PROXY", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 
 # --- Applications ------------------------------------------------------------
 
@@ -67,6 +83,8 @@ INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves collected static files (CSS, 3D bundles) when DEBUG is off.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -100,19 +118,25 @@ ASGI_APPLICATION = "config.asgi.application"
 
 # --- Database (PostgreSQL) ---------------------------------------------------
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB"),
-        "USER": env("POSTGRES_USER"),
-        "PASSWORD": env("POSTGRES_PASSWORD"),
-        "HOST": env("POSTGRES_HOST"),
-        "PORT": env("POSTGRES_PORT"),
-        "OPTIONS": {
-            "connect_timeout": env("POSTGRES_CONNECT_TIMEOUT"),
-        },
+if env.str("DATABASE_URL", default=""):
+    # Hosted setup (Render): one connection URL from the platform.
+    DATABASES = {"default": env.db("DATABASE_URL")}
+    DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = env("POSTGRES_CONNECT_TIMEOUT")
+else:
+    # Local Docker setup: separate POSTGRES_* values from `.env`.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env("POSTGRES_DB"),
+            "USER": env("POSTGRES_USER"),
+            "PASSWORD": env("POSTGRES_PASSWORD"),
+            "HOST": env("POSTGRES_HOST"),
+            "PORT": env("POSTGRES_PORT"),
+            "OPTIONS": {
+                "connect_timeout": env("POSTGRES_CONNECT_TIMEOUT"),
+            },
+        }
     }
-}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -157,6 +181,11 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Project-wide static files (shared CSS for all templates).
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Compressed copies for whitenoise (no manifest, so file names stay as written).
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 
 # --- Logging -----------------------------------------------------------------

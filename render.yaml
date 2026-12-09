@@ -1,0 +1,47 @@
+# Render Blueprint for the InternTrack demo (synthetic data only).
+# In the Render dashboard: New > Blueprint, pick this repository and branch.
+# Free plans: the web service sleeps when idle, and a free database expires
+# after 30 days.
+databases:
+  - name: interntrack-db
+    plan: free
+    databaseName: interntrack
+    user: interntrack
+
+services:
+  - type: web
+    name: interntrack
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # Free web services have no pre-deploy step, so migrate and seed at start.
+    # seed_demo only adds missing demo records; it never deletes anything.
+    # Its output is discarded so the demo password is not written to the logs.
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      python manage.py seed_demo --allow-production-like --password "${DEMO_PASSWORD:?Set DEMO_PASSWORD in Render}" > /dev/null &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: interntrack-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: DJANGO_SECURE_COOKIES
+        value: "True"
+      - key: DJANGO_BEHIND_HTTPS_PROXY
+        value: "True"
+      - key: DJANGO_TIME_ZONE
+        value: Asia/Kolkata
+      # Password for every demo account. Render asks for it when the
+      # Blueprint is created; keep it private, since the site is public.
+      - key: DEMO_PASSWORD
+        sync: false
