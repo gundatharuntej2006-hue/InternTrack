@@ -70,10 +70,17 @@ class PlacementWeeksTests(SimpleTestCase):
         self.assertEqual(weeks[0]["state"], "waiting")
 
     def test_completed_placement_has_no_current_or_upcoming_weeks(self):
-        p = NS(start_date=MON, end_date=date(2026, 12, 27), state="COMPLETED")
+        p = NS(start_date=MON, end_date=date(2026, 12, 27), state="COMPLETED", completed_at=None)
         weeks = placement_weeks(p, [NS(week_start=MON, feedback=NS(comment="ok"))], this_week=date(2026, 12, 14))
-        self.assertEqual([w["state"] for w in weeks], ["replied", "outside", "outside"])
+        self.assertEqual([w["state"] for w in weeks], ["replied", "nocheckin", "nocheckin"])
         self.assertFalse(any(w["is_now"] for w in weeks))
+
+    def test_completed_early_marks_later_planned_weeks_not_required(self):
+        from datetime import datetime, timezone as tz
+        done = datetime(2026, 12, 15, 6, 0, tzinfo=tz.utc)  # Tue 15 Dec IST: week of 14 Dec
+        p = NS(start_date=MON, end_date=date(2026, 12, 27), state="COMPLETED", completed_at=done)
+        weeks = placement_weeks(p, [], this_week=date(2027, 1, 4))
+        self.assertEqual([w["state"] for w in weeks], ["nocheckin", "nocheckin", "outside"])
 
 
 class StepsTests(SimpleTestCase):

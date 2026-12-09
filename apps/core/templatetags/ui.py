@@ -54,13 +54,19 @@ def placement_weeks(placement, checkins, this_week=None):
     today_week = this_week or (timezone.localdate() - timedelta(days=timezone.localdate().weekday()))
     planned_first = placement.start_date - timedelta(days=placement.start_date.weekday())
     completed = getattr(placement, "state", None) == "COMPLETED"  # finished: no week is due any more
+    if completed:  # weeks up to the completion week were required; later ones were not
+        done_at = getattr(placement, "completed_at", None)
+        done_day = timezone.localtime(done_at).date() if done_at else placement.end_date
+        last_required = done_day - timedelta(days=done_day.weekday())
     weeks, monday, n = [], start, 1
     while monday <= end:
         c = by_week.get(monday)
         if c is not None:
             state = "replied" if getattr(c, "feedback", None) else "waiting"
-        elif completed or monday < planned_first or monday > placement.end_date:
+        elif monday < planned_first or monday > placement.end_date:
             state = "outside"  # widened only to show a check-in; no check-in is required here
+        elif completed:
+            state = "nocheckin" if monday <= last_required else "outside"
         elif monday > today_week:
             state = "upcoming"
         elif monday == today_week:
