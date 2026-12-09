@@ -1,6 +1,6 @@
 # InternTrack - Software Requirements Specification
 
-RA-5 / RA-7. Version 0.2, 20 November 2026. Owner: Kunal. Updated after reviewing Atul's KAN-44/45/46 handoff and KAN-47 template archive. Team/sponsor baseline sign-off pending. Review findings are recorded in RA-09-wireframe-review.md under review/2026-11-20 and the actual screen mapping is in RA-10-traceability-v0.2.md.
+RA-5 / RA-7. Version 0.3 (wording update dated 3 December 2026; review corrections dated 4 December 2026). Owner: Kunal. This is a revised review draft; sponsor sign-off and whole-team baseline approval remain pending in KAN-19. The v0.2 baseline handoff was dated 20 November 2026. Review findings are recorded in RA-09-wireframe-review.md under review/2026-11-20, and the actual screen mapping is in RA-10-traceability-v0.2.md. Current prototype-state basis: `state-rules.md`, section **Prototype decisions — 1 December 2026**, and [KAN-18 comment 10131](https://gundatharuntej2006.atlassian.net/browse/KAN-18?focusedCommentId=10131). Direct-decline and mentor-role requirement-owner decisions: [KAN-45 comment 10020](https://gundatharuntej2006.atlassian.net/browse/KAN-45?focusedCommentId=10020). Date/time display review: [KAN-44 comment 10019](https://gundatharuntej2006.atlassian.net/browse/KAN-44?focusedCommentId=10019).
 
 ## 1. Purpose, problem and objectives
 
@@ -81,7 +81,7 @@ As an intern, I want a brief weekly note tied to a learning goal and an assigned
 - AC8.1 Student with an Active placement submits accomplishment, blocker and next step for a week and one goal belonging to that placement; one note per placement/week is enforced server-side.
 - AC8.2 Invalid goal ownership, inactive placement, cross-student or duplicate submission is rejected without a new note.
 - AC8.3 Assigned mentor can respond to that note; unassigned users cannot. Student owner, assigned mentor and coordinator can read the permitted note/response.
-- AC8.4 Coordinator alone can complete Active placement after final check-in; Completed cannot accept new weekly submissions under the proposed MVP contract.
+- AC8.4 Coordinator alone can complete an Active placement after at least one goal-linked check-in; the latest check-in is treated as final, with no separate final flag or mentor acknowledgment required. Completed placements reject new check-ins. This is the synthetic-demo interpretation for KD-05/KD-06 in `state-rules.md`; department validation and whole-team baseline approval remain pending.
 
 ### FR9 / US-09 - Needs-action queue (Should; basic pending list required)
 As a coordinator, I want pending proposals, pending decisions and overdue check-ins in one place.
@@ -123,10 +123,18 @@ User has server-trusted role and optional organization; Opportunity belongs to o
 
 ## 6. Baseline gate and change control
 
-RA-7 requires review of RA-5, RA-6 and Member 2's schedule check. Sign-off entries need reviewer/date/decision/evidence. Current decisions: pending for all members and sponsor. Interview assumptions remain unvalidated. Resolve deadline timezone/boundary, overdue week calendar, publication recipients, returned-edit policy, direct-decline path, mentor assignment, and compressed delivery plan before final approval.
+RA-7 requires review of RA-5, RA-6 and Member 2's schedule check. Sign-off entries must record reviewer/date/decision/evidence. Sponsor sign-off and whole-team baseline approval remain pending in KAN-19; this draft is not an approved baseline. The following interpretations and open items remain in the approval gate:
+
+- **Deadline timezone and boundary:** the synthetic demo uses IST (Asia/Kolkata) for display/input and rejects applications at or after the deadline. The exact cutoff and deadline-versus-start validation remain proposed and need sponsor/team baseline disposition. See `state-rules.md`, section **Opportunity**; AC4.1/AC4.4; [KAN-44 comment 10019](https://gundatharuntej2006.atlassian.net/browse/KAN-44?focusedCommentId=10019).
+- **Overdue calendar (KD-07):** the start-Monday calendar and 14-day threshold are the current synthetic-demo interpretation, not department-validated policy. See `state-rules.md`, section **Prototype decisions — 1 December 2026**, and [KAN-18 comment 10131](https://gundatharuntej2006.atlassian.net/browse/KAN-18?focusedCommentId=10131).
+- **Direct decline:** the 20 November requirements-owner decision allows coordinator decline from Under Review or Shortlisted without a prior recommendation; sponsor/whole-team baseline approval remains pending. See AC6.5 and [KAN-45 comment 10020](https://gundatharuntej2006.atlassian.net/browse/KAN-45?focusedCommentId=10020).
+- **Mentor assignment:** the requirements-owner model keeps three roles and gives mentor capability to an assigned ORG_REP, with one organization per representative. Team/sponsor baseline approval remains pending. See `state-rules.md`, section **Role and schema clarification for Atul**, and [KAN-45 comment 10020](https://gundatharuntej2006.atlassian.net/browse/KAN-45?focusedCommentId=10020).
+- Publication-recipient policy, returned-edit policy and compressed-schedule acceptance remain open. Interview assumptions remain unvalidated.
 
 MoSCoW: Must FR1-FR8, minimum pending coordinator list and essential security/integrity; Should full FR9/FR10; Could FR11 and configurable reminders; Won't this delivery: excluded integrations/features in section 2. Release gate: reproducible end-to-end synthetic journey, duplicate/late and unauthorized rejection, transaction/history integrity, reviewed critical defects and explicit known limitations. No signed baseline exists yet.
 
 Change log columns: CR-ID, date, FR/AC, request, evidence/rationale, cost/schedule/schema/test impact, approver, decision and resulting version. Initial version 0.1 is the authored draft; no approvals recorded.
 
 Version 0.2 change record, 20 November 2026. Member 1 confirmed three roles with mentor assignment under ORG_REP, one organization per representative, and added AC6.5/AC7.4 to clarify the recommendation gate. Display status names stay as listed in RA-06. Updated actual design traceability and logged UI-01 through UI-06 for owner follow-up. Full-team approval and integrated acceptance evidence remain pending. The earlier tentative 17/18 November reviewed handover dates have elapsed. This revised review package is delivered on 20 November for sign-off without claiming those earlier targets were met.
+
+Version 0.3 wording update, dated 3 December 2026; gate corrections consolidated 4 December 2026. Reconciles AC8.4 and RA-7 with the synthetic-demo KD-05/06/07 interpretations and restores timezone/boundary, direct-decline and mentor-assignment disposition to the approval gate. Supporting records are `state-rules.md`, sections **Prototype decisions — 1 December 2026**, **Opportunity**, and **Role and schema clarification**; [KAN-18 comment 10131](https://gundatharuntej2006.atlassian.net/browse/KAN-18?focusedCommentId=10131); [KAN-45 comment 10020](https://gundatharuntej2006.atlassian.net/browse/KAN-45?focusedCommentId=10020); and [KAN-44 comment 10019](https://gundatharuntej2006.atlassian.net/browse/KAN-44?focusedCommentId=10019). These are requirement-owner/prototype records, not sponsor sign-off or whole-team baseline approval. Public status labels and feature scope are unchanged.
