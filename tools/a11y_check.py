@@ -1,5 +1,6 @@
 """Automated accessibility checks on the rendered template previews (KAN-49 / UA-6).
 
+Install the tool dependency once: `pip install -r requirements-dev.txt`.
 Run `python tools/ui_preview.py` first, then `python tools/a11y_check.py`.
 Checks each page in tools/ui_preview_out/ against the UA-6 checklist items that
 can be tested from HTML, plus colour contrast for the colours in static/css/app.css.
@@ -29,17 +30,22 @@ def contrast(a, b):
 
 # Text/background pairs actually used in app.css. 4.5:1 for text, 3:1 for borders/focus.
 COLOUR_PAIRS = [
-    ("Body text (--ink on white)", "#1f2937", "#ffffff", 4.5),
-    ("Muted text (--muted on white)", "#4b5563", "#ffffff", 4.5),
-    ("Muted text on panel (--muted on --panel)", "#4b5563", "#f5f7fa", 4.5),
-    ("Links (--brand on white)", "#1b2b45", "#ffffff", 4.5),
-    ("Top bar text (white on --brand)", "#ffffff", "#1b2b45", 4.5),
-    ("Primary button (white on --brand)", "#ffffff", "#1b2b45", 4.5),
-    ("Error text (--error on white)", "#b91c1c", "#ffffff", 4.5),
-    ("Success marker (--ok on white)", "#166534", "#ffffff", 3.0),
-    ("Input border (#6b7280 on white)", "#6b7280", "#ffffff", 3.0),
-    ("Focus ring (--focus on white)", "#2563eb", "#ffffff", 3.0),
-    ("Focus ring on top bar (white on --brand)", "#ffffff", "#1b2b45", 3.0),
+    ("Body text (--text on white)", "#1f201d", "#ffffff", 4.5),
+    ("Body text on panels (--text on --surface-2)", "#1f201d", "#efefec", 4.5),
+    ("Muted text (--muted on white)", "#5d5d5a", "#ffffff", 4.5),
+    ("Muted text on panels (--muted on --surface-2)", "#5d5d5a", "#efefec", 4.5),
+    ("Primary button text (white on --accent)", "#ffffff", "#1b6e66", 4.5),
+    ("Primary button hover (white on #155a53)", "#ffffff", "#155a53", 4.5),
+    ("Unread count (white on --accent)", "#ffffff", "#1b6e66", 4.5),
+    ("Error text (--negative on white)", "#b42318", "#ffffff", 4.5),
+    ("Error summary (--negative-ink on --negative-bg)", "#7a1d14", "#fdecea", 4.5),
+    ("Status positive (--positive-ink on --positive-bg)", "#04250e", "#dcfae5", 4.5),
+    ("Status waiting (--warning-ink on --warning-bg)", "#7a3a0a", "#fff4d6", 4.5),
+    ("Status neutral (--neutral-ink on --neutral-bg)", "#3d3d3a", "#ececea", 4.5),
+    ("Input border (--control on white)", "#858581", "#ffffff", 3.0),
+    ("Focus ring (--focus on white)", "#1b6e66", "#ffffff", 3.0),
+    ("Focus ring on panels (--focus on --surface-2)", "#1b6e66", "#efefec", 3.0),
+    ("Current menu marker (--accent on --surface-2)", "#1b6e66", "#efefec", 3.0),
 ]
 
 
@@ -160,9 +166,19 @@ def main():
 
     print("\n== Focus not obscured (WCAG 2.2 2.4.11) ==")
     css = (ROOT / "static" / "css" / "app.css").read_text(encoding="utf-8")
-    sticky = re.search(r"position\s*:\s*(sticky|fixed)", css)
-    failed += bool(sticky)
-    print(f"{'FAIL' if sticky else 'PASS'}  no sticky/fixed bars that could cover the focused element")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)  # ignore comments
+    # A fixed side column (.sidebar) sits beside the content, which has a matching left margin,
+    # so it can never cover a focused element. Any other sticky/fixed element fails.
+    rules = re.findall(r"([^{}]+)\{[^}]*position\s*:\s*(?:sticky|fixed)", css)
+    # Full-screen 3D backgrounds (".scene") sit behind the page at z-index -1, so they cannot cover focus either.
+    offenders = [sel.strip() for sel in rules if sel.strip() != ".sidebar" and not re.search(r"\.scene(--\w+)?$", sel.strip())]
+    scene_behind = all("z-index:-1" in block for block in re.findall(r"\.scene(?:--\w+)?\{([^}]*position\s*:\s*fixed[^}]*)\}", css))
+    offenders += [] if scene_behind else ["a .scene background that is not behind the page"]
+    side_ok = ".sidebar" not in [r.strip() for r in rules] or "main{margin-left:var(--sidebar-w)}" in css
+    bad = bool(offenders) or not side_ok
+    failed += bad
+    print(f"{'FAIL' if bad else 'PASS'}  no sticky/fixed bars that could cover the focused element"
+          + (f" (offenders: {', '.join(offenders)})" if offenders else ""))
 
     print(f"\n{len(pages)} pages checked, {failed} failing item(s).")
     sys.exit(1 if failed else 0)

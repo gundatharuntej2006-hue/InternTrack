@@ -4,52 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}InternTrack{% endblock %} | InternTrack</title>
+  {# The phone menu is hidden only when this script runs, so without JavaScript the navigation stays visible. #}
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
+<body class="{% if user.is_authenticated %}has-shell role-{{ user.role|lower|default:"none" }}{% endif %} {% block body_class %}{% endblock %}" data-page="{{ request.resolver_match.namespace }}-{{ request.resolver_match.url_name }}">
 <a class="skip" href="#main">Skip to main content</a>
-<header class="topbar">
-  <div class="inner">
+{% if user.is_authenticated %}
+{# "url ... as" returns an empty value instead of failing when a URL is not built yet, so unfinished pages are simply left out of the menu. #}
+{% url 'opportunities:list' as u_opp_list %}{% url 'applications:my_list' as u_my_apps %}{% url 'placements:my_placement' as u_my_placement %}
+{% url 'dashboard:queue' as u_queue %}{% url 'opportunities:review_list' as u_opp_review %}{% url 'applications:review_list' as u_app_review %}{% url 'placements:list' as u_placements %}
+{% url 'opportunities:org_list' as u_org_opps %}{% url 'placements:mentor_checkins' as u_mentor %}
+{% url 'dashboard:notices' as u_notices %}{% url 'accounts:logout' as u_logout %}
+<header class="sidebar" data-sidebar>
+  <div class="sidebar__bar">
     <a class="logo" href="/">InternTrack</a>
-    {% if user.is_authenticated %}
-    {# "url ... as" returns an empty value instead of failing when a URL is not built yet, so unfinished pages are simply left out of the menu. #}
-    {% url 'opportunities:list' as u_opp_list %}{% url 'applications:my_list' as u_my_apps %}{% url 'placements:my_placement' as u_my_placement %}
-    {% url 'dashboard:queue' as u_queue %}{% url 'opportunities:review_list' as u_opp_review %}{% url 'applications:review_list' as u_app_review %}{% url 'placements:list' as u_placements %}
-    {% url 'opportunities:org_list' as u_org_opps %}{% url 'placements:mentor_checkins' as u_mentor %}
-    {% url 'dashboard:notices' as u_notices %}{% url 'accounts:logout' as u_logout %}
+    <button class="menubtn" type="button" aria-expanded="false" aria-controls="sidenav" data-menubtn>Menu</button>
+  </div>
+  <div class="sidebar__body" id="sidenav">
     <nav class="mainnav" aria-label="Main">
       <ul>
         {% if user.role == "STUDENT" %}
-          {% if u_opp_list %}<li><a href="{{ u_opp_list }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>Opportunities</a></li>{% endif %}
-          {% if u_my_apps %}<li><a href="{{ u_my_apps }}" {% if nav == "applications" %}aria-current="page"{% endif %}>My applications</a></li>{% endif %}
-          {% if u_my_placement %}<li><a href="{{ u_my_placement }}" {% if nav == "placement" %}aria-current="page"{% endif %}>My placement</a></li>{% endif %}
+          {% if u_opp_list %}<li><a href="{{ u_opp_list }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="briefcase" %}<span>Opportunities</span></a></li>{% endif %}
+          {% if u_my_apps %}<li><a href="{{ u_my_apps }}" {% if nav == "applications" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="file" %}<span>My applications</span></a></li>{% endif %}
+          {% if u_my_placement %}<li><a href="{{ u_my_placement }}" {% if nav == "placement" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="flag" %}<span>My placement</span></a></li>{% endif %}
         {% elif user.role == "COORDINATOR" %}
-          {% if u_queue %}<li><a href="{{ u_queue }}" {% if nav == "queue" %}aria-current="page"{% endif %}>Needs action</a></li>{% endif %}
-          {% if u_opp_review %}<li><a href="{{ u_opp_review }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>Opportunities</a></li>{% endif %}
-          {% if u_app_review %}<li><a href="{{ u_app_review }}" {% if nav == "applications" %}aria-current="page"{% endif %}>Applications</a></li>{% endif %}
-          {% if u_placements %}<li><a href="{{ u_placements }}" {% if nav == "placements" %}aria-current="page"{% endif %}>Placements</a></li>{% endif %}
+          {% if u_queue %}<li><a href="{{ u_queue }}" {% if nav == "queue" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="inbox" %}<span>Needs action</span></a></li>{% endif %}
+          {% if u_opp_review %}<li><a href="{{ u_opp_review }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="briefcase" %}<span>Opportunities</span></a></li>{% endif %}
+          {% if u_app_review %}<li><a href="{{ u_app_review }}" {% if nav == "applications" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="file" %}<span>Applications</span></a></li>{% endif %}
+          {% if u_placements %}<li><a href="{{ u_placements }}" {% if nav == "placements" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="flag" %}<span>Placements</span></a></li>{% endif %}
         {% elif user.role == "ORG_REP" %}
-          {% if u_org_opps %}<li><a href="{{ u_org_opps }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>My opportunities</a></li>{% endif %}
-          {% if u_mentor %}<li><a href="{{ u_mentor }}" {% if nav == "checkins" %}aria-current="page"{% endif %}>Check-ins</a></li>{% endif %}
+          {% if u_org_opps %}<li><a href="{{ u_org_opps }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="briefcase" %}<span>My opportunities</span></a></li>{% endif %}
+          {% if u_mentor %}<li><a href="{{ u_mentor }}" {% if nav == "checkins" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="chat" %}<span>Check-ins</span></a></li>{% endif %}
         {% endif %}
-        {% if u_notices %}<li><a href="{{ u_notices }}" {% if nav == "notices" %}aria-current="page"{% endif %}>Notices{% if notice_count %} <span>({{ notice_count }} unread)</span>{% endif %}</a></li>{% endif %}
+        {% if u_notices %}<li><a href="{{ u_notices }}" {% if nav == "notices" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="bell" %}<span>Notices</span>{% if notice_count %}<span class="count">&nbsp;({{ notice_count }} unread)</span>{% endif %}</a></li>{% endif %}
       </ul>
     </nav>
     <div class="userbox">
-      <span>{% firstof user.name user.get_full_name user.email %}{% if user.get_role_display %} ({{ user.get_role_display }}){% endif %}</span>
+      <div class="userrow"><span class="avatar" aria-hidden="true">{% firstof user.name user.email as who %}{{ who|slice:":1"|upper }}</span><span>{% firstof user.name user.get_full_name user.email %}{% if user.get_role_display %} ({{ user.get_role_display }}){% endif %}</span></div>
       {% if u_logout %}<form method="post" action="{{ u_logout }}">{% csrf_token %}<button class="linkbtn" type="submit">Sign out</button></form>{% endif %}
     </div>
-    {% endif %}
   </div>
 </header>
+{% else %}
+<header class="publicbar"><a class="logo" href="/">InternTrack</a></header>
+{% endif %}
+{% block scene %}{% if user.is_authenticated %}<div class="scene scene--ambient" data-island="ambient" aria-hidden="true"></div>{% endif %}{% endblock %}
 <main id="main" tabindex="-1">
-  <p class="meta">Times are shown in IST (UTC+05:30).</p>
   {% if messages %}
   <ul class="messages" role="status">
     {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
   </ul>
   {% endif %}
+  <p class="meta">Times are shown in IST (UTC+05:30).</p>
   {% block content %}{% endblock %}
 </main>
+<script src="{% static 'js/motion.js' %}" defer></script>
+<script type="module" src="{% static 'dist/islands.js' %}"></script>
+{% if user.is_authenticated %}
+<script>
+/* Phone menu: one button opens and closes the navigation sheet. Escape closes it and returns focus to the button. */
+(function () {
+  var bar = document.querySelector("[data-sidebar]"), btn = document.querySelector("[data-menubtn]");
+  if (!bar || !btn) return;
+  function setOpen(open) { bar.toggleAttribute("data-open", open); btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Close" : "Menu"; }
+  btn.addEventListener("click", function () { setOpen(btn.getAttribute("aria-expanded") !== "true"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { setOpen(false); btn.focus(); } });
+})();
+</script>
+{% endif %}
 </body>
 </html>

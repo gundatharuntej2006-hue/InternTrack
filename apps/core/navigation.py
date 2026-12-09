@@ -12,9 +12,10 @@ ROLE_HOME = {
 }
 
 
-@login_required
 def home(request):
-    """Send each role to its own start page (UA-1 navigation)."""
+    """Public landing page when signed out; otherwise send each role to its own start page (UA-1 navigation)."""
+    if not request.user.is_authenticated:
+        return render(request, "core/landing.html")
     target = ROLE_HOME.get(getattr(request.user, "role", None))
     if target is None:
         return render(request, "core/no_role.html", status=403)

@@ -19,7 +19,7 @@ from apps.placements.models import Placement
 from apps.placements.services import project_today
 from apps.placements.services import week_start as monday
 
-OVERDUE_AFTER_DAYS = 14  # 7-day week + 7-day grace
+from apps.core.rules import OVERDUE_AFTER_DAYS  # defined in core so template tags and tools can use it without importing models
 
 
 def missing_weeks(placement, today, submitted_weeks):

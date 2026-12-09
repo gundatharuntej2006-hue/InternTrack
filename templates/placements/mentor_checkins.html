@@ -3,10 +3,12 @@
 {% block content %}
 <h1>Check-ins from your interns</h1>
 <p class="lead">Only students assigned to you are shown.</p>
+{% if checkins %}<p class="callout" data-waiting-summary>Check-ins waiting for your reply are marked <span class="status status--pending_review">Needs reply</span> and listed first.</p>{% endif %}
 {% if checkins %}
 <ul class="cards">
   {% for c in checkins %}
-  <li class="card">
+  <li class="card card--wide{% if not c.feedback %} card--needs{% endif %}"{% if not c.feedback %} data-needs-reply{% endif %}>
+    {% if not c.feedback %}<span class="status status--pending_review">Needs reply</span>{% endif %}
     <h2>{{ c.placement.student.name }} &ndash; week of {{ c.week_start|date:"j M Y" }}</h2>
     <p class="meta">{{ c.placement.opportunity.title }} | Goal: {{ c.goal.text }}</p>
     <dl class="facts">
