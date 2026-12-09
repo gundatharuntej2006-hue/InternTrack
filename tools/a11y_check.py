@@ -1,5 +1,6 @@
 """Automated accessibility checks on the rendered template previews (KAN-49 / UA-6).
 
+Install the tool dependency once: `pip install -r requirements-dev.txt`.
 Run `python tools/ui_preview.py` first, then `python tools/a11y_check.py`.
 Checks each page in tools/ui_preview_out/ against the UA-6 checklist items that
 can be tested from HTML, plus colour contrast for the colours in static/css/app.css.
