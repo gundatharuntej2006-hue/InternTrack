@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from django import template
 from django.utils import timezone
 
-from apps.dashboard.queue import OVERDUE_AFTER_DAYS
+from apps.core.rules import OVERDUE_AFTER_DAYS
 
 register = template.Library()
 

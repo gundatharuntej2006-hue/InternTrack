@@ -15,7 +15,8 @@ from django.conf import settings
 from django.urls import include, path
 
 HERE = Path(__file__).resolve().parent.parent  # repo root
-sys.path.insert(0, str(HERE / "apps" / "core"))
+sys.path.insert(0, str(HERE))
+sys.path.append(str(HERE / "apps" / "core"))
 OUT = HERE / "tools" / "ui_preview_out"
 
 
