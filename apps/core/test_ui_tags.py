@@ -69,6 +69,12 @@ class PlacementWeeksTests(SimpleTestCase):
         weeks = placement_weeks(p, [NS(week_start=MON)], this_week=MON)
         self.assertEqual(weeks[0]["state"], "waiting")
 
+    def test_completed_placement_has_no_current_or_upcoming_weeks(self):
+        p = NS(start_date=MON, end_date=date(2026, 12, 27), state="COMPLETED")
+        weeks = placement_weeks(p, [NS(week_start=MON, feedback=NS(comment="ok"))], this_week=date(2026, 12, 14))
+        self.assertEqual([w["state"] for w in weeks], ["replied", "outside", "outside"])
+        self.assertFalse(any(w["is_now"] for w in weeks))
+
 
 class StepsTests(SimpleTestCase):
     def states(self, kind, current):

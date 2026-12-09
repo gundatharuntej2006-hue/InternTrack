@@ -53,12 +53,13 @@ def placement_weeks(placement, checkins, this_week=None):
         start, end = min(start, min(by_week)), max(end, max(by_week))
     today_week = this_week or (timezone.localdate() - timedelta(days=timezone.localdate().weekday()))
     planned_first = placement.start_date - timedelta(days=placement.start_date.weekday())
+    completed = getattr(placement, "state", None) == "COMPLETED"  # finished: no week is due any more
     weeks, monday, n = [], start, 1
     while monday <= end:
         c = by_week.get(monday)
         if c is not None:
             state = "replied" if getattr(c, "feedback", None) else "waiting"
-        elif monday < planned_first or monday > placement.end_date:
+        elif completed or monday < planned_first or monday > placement.end_date:
             state = "outside"  # widened only to show a check-in; no check-in is required here
         elif monday > today_week:
             state = "upcoming"
@@ -68,7 +69,7 @@ def placement_weeks(placement, checkins, this_week=None):
             state = "missing"  # same rule as the coordinator's overdue list (apps/dashboard/queue.py)
         else:
             state = "grace"  # last week, not sent yet, still within the grace period
-        weeks.append({"number": n, "monday": monday, "state": state, "is_now": monday == today_week})
+        weeks.append({"number": n, "monday": monday, "state": state, "is_now": monday == today_week and not completed})
         monday += timedelta(days=7)
         n += 1
     return weeks
