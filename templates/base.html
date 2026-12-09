@@ -39,7 +39,7 @@
           {% if u_org_opps %}<li><a href="{{ u_org_opps }}" {% if nav == "opportunities" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="briefcase" %}<span>My opportunities</span></a></li>{% endif %}
           {% if u_mentor %}<li><a href="{{ u_mentor }}" {% if nav == "checkins" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="chat" %}<span>Check-ins</span></a></li>{% endif %}
         {% endif %}
-        {% if u_notices %}<li><a href="{{ u_notices }}" {% if nav == "notices" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="bell" %}<span>Notices</span>{% if notice_count %} <span class="count">({{ notice_count }} unread)</span>{% endif %}</a></li>{% endif %}
+        {% if u_notices %}<li><a href="{{ u_notices }}" {% if nav == "notices" %}aria-current="page"{% endif %}>{% include "includes/icon.html" with name="bell" %}<span>Notices</span>{% if notice_count %}<span class="count">&nbsp;({{ notice_count }} unread)</span>{% endif %}</a></li>{% endif %}
       </ul>
     </nav>
     <div class="userbox">
@@ -53,12 +53,12 @@
 {% endif %}
 {% block scene %}{% if user.is_authenticated %}<div class="scene scene--ambient" data-island="ambient" aria-hidden="true"></div>{% endif %}{% endblock %}
 <main id="main" tabindex="-1">
-  <p class="meta">Times are shown in IST (UTC+05:30).</p>
   {% if messages %}
   <ul class="messages" role="status">
     {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
   </ul>
   {% endif %}
+  <p class="meta">Times are shown in IST (UTC+05:30).</p>
   {% block content %}{% endblock %}
 </main>
 <script src="{% static 'js/motion.js' %}" defer></script>

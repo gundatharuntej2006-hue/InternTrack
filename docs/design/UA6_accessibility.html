@@ -57,7 +57,7 @@
 <tr><td>Keyboard: skip link first, visible focus, focus never hidden</td><td><span class="pass">Pass</span></td></tr>
 <tr><td>Form errors announced</td><td><span class="pass">Pass</span></td></tr>
 <tr><td>Running app with real data</td><td><span class="pass">Pass</span>, see "Running app results (v3)"</td></tr>
-<tr><td>Screen reader output</td><td><span class="pass">Pass</span> in the accessibility tree; NVDA listening test pending</td></tr>
+<tr><td>Screen reader output</td><td><span class="pass">Pass</span> in the accessibility tree and with NVDA (sign-in and check-in flows, 9 Dec 2026); apply form not yet run under NVDA</td></tr>
 </table>
 
 <h2>Checklist and results</h2>
@@ -101,9 +101,18 @@
 <h2>How to re-run</h2>
 <p><code>python tools/ui_preview.py</code>, then <code>python tools/a11y_check.py</code> (page checks, contrast, focus-not-obscured). The script exits with an error if any check fails. Target size, reflow and zoom were measured in Chromium (Playwright) at 1280px, 640px and 320px widths.</p>
 
+<h2>NVDA test (9 December 2026)</h2>
+<p>NVDA 2025.3.3 with Google Chrome on Windows 11, against the PR #11 build with <code>seed_demo</code> data. The flows were driven by keyboard and NVDA's speech was recorded from its log (input/output level), not judged by ear.</p>
+<ul>
+  <li><strong>Sign in:</strong> fields read as "University email (required), edit, required" and "Password (required), edit, protected, required". An empty submit announces an alert with one link per error ("University email: This field is required."), and each field then reads "invalid entry, This field is required."</li>
+  <li><strong>Navigation:</strong> landmarks (banner, navigation, main), "Skip to main content", and "current page" on the active item are announced.</li>
+  <li><strong>Weekly check-in:</strong> every field reads its label and required state ("Learning goal this week (required), combo box"). An empty submit announces the error summary alert; after a valid submit the "Check-in sent to your mentor." status message is on the next page.</li>
+</ul>
+<p>Two fixes came out of the test: the unread count was read as "Notices(3 unread)" with no pause (the space between the two parts was dropped), and the status message came after the time-zone line, so it was not the first thing read in the main area. Both are fixed.</p>
+
 <h2>Not yet tested</h2>
 <ul>
-  <li>A listening test with NVDA on the apply and check-in flows. The accessibility tree above shows the right names, roles, states and announcements, so this is a final confirmation by ear rather than a known gap.</li>
+  <li>The apply form under NVDA: the demo data had no published opening to apply to on the test day. Its fields use the same form markup as the check-in form above.</li>
 </ul>
 </body>
 </html>
